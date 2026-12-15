@@ -1,0 +1,80 @@
+/* Tokens and page-level rules. Module styles live in their own files. */
+@font-face { font-family: "Bodoni Moda"; font-style: normal; font-weight: 400 900; font-display: swap;
+  src: url("../assets/fonts/bodoni-moda-latin-standard-normal.woff2") format("woff2-variations"); }
+@font-face { font-family: "Bodoni Moda"; font-style: italic; font-weight: 400 900; font-display: swap;
+  src: url("../assets/fonts/bodoni-moda-latin-standard-italic.woff2") format("woff2-variations"); }
+@font-face { font-family: "Departure Mono"; font-style: normal; font-weight: 400; font-display: swap;
+  src: url("../assets/fonts/departure-mono-latin-400-normal.woff2") format("woff2"); }
+
+:root {
+  --paper: #F5F5EF;
+  --ink: #312F28;
+  --soft: #77726A;
+  --muted: #A7A199;
+  --rule: #312F28;
+  --surface: #E9E7DE;
+  --red: #C82B18;          /* the one accent. Ration it. */
+
+  --display: "Bodoni Moda", "Didot", "Bodoni 72", serif;
+  --sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --mono: "Departure Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  --cap: 11px;             /* Departure Mono is drawn on an 11px grid: use 11 or 22 only */
+  --m: clamp(20px, 3vw, 40px);        /* outer margin */
+  --gap: clamp(96px, 18vh, 220px);    /* between sections */
+  --col: 34rem;            /* reading measure */
+}
+
+* { box-sizing: border-box; }
+html { background: var(--paper); -webkit-text-size-adjust: 100%; }
+body { margin: 0; color: var(--ink); background: var(--paper);
+  font: 15px/1.6 var(--sans); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; overflow-x: clip; }
+::selection { background: var(--ink); color: var(--paper); }
+img { display: block; max-width: 100%; }
+h1, h2, h3, p, ul, ol, figure { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+button { all: unset; cursor: pointer; }
+a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: var(--muted); transition: text-decoration-color .15s, color .15s; }
+a:hover { text-decoration-color: var(--red); }
+:focus-visible { outline: 1px solid var(--ink); outline-offset: 3px; }
+
+/* Paper tooth over everything, so no flat area is perfectly smooth. */
+body::after { content: ""; position: fixed; inset: 0; z-index: 90; pointer-events: none; opacity: .2; mix-blend-mode: multiply;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 -1.6 1.3'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E"); }
+
+/* Small type: captions, labels, metadata. */
+.cap { font: var(--cap)/1.45 var(--mono); letter-spacing: 0; color: var(--soft); text-transform: lowercase; }
+.cap b, .cap strong { font-weight: 400; color: var(--ink); }
+.cap a { text-decoration-color: var(--muted); }
+.red { color: var(--red); }
+
+/* Section scaffold: a hairline, a number, a word. */
+section, footer.sec { position: relative; padding: 0 var(--m); }
+.sec { margin-top: var(--gap); scroll-margin-top: 56px; }
+.sec-head { display: grid; grid-template-columns: 5.5rem 1fr auto; align-items: baseline; gap: 0 16px;
+  border-top: 1px solid var(--rule); padding-top: 9px; margin-bottom: clamp(40px, 8vh, 96px); }
+.sec-head h2 { font: var(--cap)/1.45 var(--mono); font-weight: 400; color: var(--ink); text-transform: lowercase; }
+
+/* Fixed index, top of the page. Appears once the hero is behind you. */
+.index { position: fixed; z-index: 50; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; gap: 24px;
+  padding: 12px var(--m); pointer-events: none; opacity: 0; transition: opacity .4s; }
+.index.on { opacity: 1; }
+.index > * { pointer-events: auto; }
+.index nav { display: flex; gap: 18px; }
+.index a { text-decoration: none; color: var(--soft); }
+.index a:hover, .index a[aria-current="true"] { color: var(--ink); }
+.index a[aria-current="true"]::before { content: "● "; color: var(--red); font-size: 8px; vertical-align: 1px; }
+
+/* Things that fade up once, when first seen. */
+[data-rise] { opacity: 0; translate: 0 14px; transition: opacity .9s cubic-bezier(.2,.6,.2,1), translate .9s cubic-bezier(.2,.6,.2,1); transition-delay: var(--d, 0s); }
+[data-rise].seen { opacity: 1; translate: 0 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-rise] { opacity: 1; translate: none; transition: none; }
+  html { scroll-behavior: auto; }
+}
+@media (max-width: 720px) {
+  .index nav { gap: 12px; }
+  .index nav a.opt { display: none; }
+  .sec-head { grid-template-columns: 3.5rem 1fr auto; }
+}

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sheets harness</title>
+<base href="../">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/sheets.css">
+</head>
+<body>
+<main>
+<section class="drawing sec" id="drawing">
+  <header class="sec-head"><span class="cap">03</span><h2>drawing, painting</h2><span class="cap" id="desk-count"></span></header>
+  <div class="desk" id="desk"></div>
+</section>
+<section class="film sec" id="film">
+  <header class="sec-head"><span class="cap">04</span><h2>photographs, mostly 35mm</h2><span class="cap" id="film-count"></span></header>
+  <div class="contact-sheet" id="contact-sheet"></div>
+</section>
+<div style="height:30vh"></div>
+</main>
+<script type="module">
+import init from './js/sheets.js';
+init(document).then(() => document.body.dataset.ready = '1');
+</script>
+</body>
+</html>

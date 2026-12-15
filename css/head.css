@@ -1,0 +1,5 @@
+/* The halftone head. The canvas is bare: dots on the page's own paper. */
+#head { position: relative; width: 100%; }
+.head-canvas { display: block; width: 100%; aspect-ratio: 4 / 5; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.head-canvas.grab { cursor: grabbing; }
+.head-cap { margin-top: 10px; max-width: 44ch; }

@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>machine</title>
+<link rel="stylesheet" href="../css/base.css"><link rel="stylesheet" href="../css/machine.css">
+<style>
+  .wrap { padding: 80px var(--m); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 760px); gap: 48px; }
+  @media (max-width: 800px) { .wrap { grid-template-columns: 1fr; padding-top: 40px; } }
+</style></head>
+<body><div class="wrap"><p style="max-width: 22rem">I DJ and produce house music. The mixes are on SoundCloud. This is a small drum machine; it is yours for as long as you’re here.</p>
+<div class="machine" id="machine"></div></div>
+<script type="module">
+  import init, { renderOffline } from '../js/machine.js';
+  import { beat } from '../js/beat.js';
+  window.machine = init(document.getElementById('machine')); window.beat = beat; window.renderOffline = renderOffline;
+</script></body></html>

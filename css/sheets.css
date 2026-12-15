@@ -1,0 +1,100 @@
+/* The desk, the contact sheet and the viewer. */
+
+/* ───────── the desk: sheets seen from straight above ───────── */
+.desk { position: relative; isolation: isolate; }
+.sheet { display: block; position: relative; -webkit-tap-highlight-color: transparent; }
+.sheet img { width: 100%; height: auto; background: var(--surface); outline: 1px solid rgba(49, 47, 40, .2); outline-offset: -1px; user-select: none; -webkit-user-drag: none; }
+.sheet-note { position: absolute; left: 0; top: calc(100% + 7px); width: max(100%, 15rem); max-width: 19rem; text-align: left; color: var(--soft);
+  opacity: 0; transition: opacity .2s; pointer-events: none; }
+.sheet:focus-visible { outline-offset: 5px; }
+
+.desk.free .sheet { position: absolute; left: 0; top: 0; transform-origin: 50% 50%; cursor: grab; touch-action: none; will-change: transform; }
+.desk.free .sheet.carried { cursor: grabbing; }
+.desk.free .sheet.note-left .sheet-note { left: auto; right: 0; text-align: right; }
+.desk.free .sheet:hover .sheet-note, .desk.free .sheet:focus-visible .sheet-note { opacity: 1; }
+.desk.free .sheet:hover, .desk.free .sheet:focus-visible { z-index: 9999 !important; }
+.desk.free .sheet.carried .sheet-note { opacity: 0; }
+
+/* narrow or touch: a sketchbook flow, two uneven columns, nothing to drag */
+.desk.flow { columns: 2; column-gap: clamp(14px, 4vw, 40px); }
+.desk.flow .sheet { break-inside: avoid; width: 100%; margin: 0 0 clamp(18px, 6vw, 44px); cursor: pointer; }
+.desk.flow .sheet:nth-child(3n+1) { width: 84%; rotate: -1.4deg; }
+.desk.flow .sheet:nth-child(3n+2) { width: 94%; margin-left: 6%; rotate: 1.1deg; }
+.desk.flow .sheet:nth-child(4n) { width: 76%; margin-left: 12%; rotate: 2deg; }
+.desk.flow .sheet:nth-child(5n) { margin-bottom: clamp(40px, 12vw, 80px); rotate: -.6deg; }
+.desk.flow .sheet.pick { width: 100%; margin-left: 0; rotate: 0deg; }
+.desk.flow .sheet-note { display: none; }
+@media (min-width: 760px) { .desk.flow { columns: 3; } }
+
+/* ───────── the contact sheet ───────── */
+.contact-sheet { --film: #24221d; --print: #b9b3a4; display: flex; flex-direction: column; gap: clamp(8px, 1.1vw, 14px); align-items: flex-start; }
+.strip { position: relative; width: calc(100% * var(--n) / var(--per)); background-color: var(--film); translate: var(--dx) 0; rotate: var(--rot);
+  --hole: calc(100% / (var(--n) * 8));
+  padding: 0;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 10' preserveAspectRatio='none'%3E%3Crect x='4.4' y='2' width='7.2' height='6' rx='1' fill='%23F5F5EF'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 10' preserveAspectRatio='none'%3E%3Crect x='4.4' y='2' width='7.2' height='6' rx='1' fill='%23F5F5EF'/%3E%3C/svg%3E");
+  background-repeat: repeat-x; background-position: 0 0, 0 100%; background-size: var(--hole) var(--sp), var(--hole) var(--sp);
+  --sp: clamp(8px, 1vw, 13px);
+  padding: var(--sp) 0; }
+.strip-print { display: grid; grid-template-columns: repeat(var(--n), 1fr); height: 15px; align-items: center; font: 11px/1 var(--mono); color: var(--print); text-transform: uppercase; white-space: nowrap; overflow: hidden; }
+.strip-print span { padding: 0 6%; overflow: hidden; opacity: .8; }
+.strip-nums span { display: flex; justify-content: space-between; padding: 0 10% 0 4%; }
+.strip-nums i { font-style: normal; }
+.strip-frames { display: grid; grid-template-columns: repeat(var(--n), 1fr); }
+.frame { position: relative; display: block; aspect-ratio: 3 / 2; margin: 0 3.2%; background: #15140f; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: saturate(.76) sepia(.14) contrast(.95); transition: filter .2s; }
+.frame.tall img { inset: auto; left: 50%; top: 50%; width: 66.6667%; height: 150%; translate: -50% -50%; rotate: -90deg; }
+.frame:hover img, .frame:focus-visible img { filter: none; }
+.frame:focus-visible { outline: 1px solid var(--paper); outline-offset: 2px; z-index: 2; }
+
+/* pencil on the sheet */
+.grease, .china { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 3; }
+.grease path, .china path { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.grease path { stroke: var(--red); }
+.grease .g1 { stroke-width: 2.1; opacity: .92; }
+.grease .g2 { stroke-width: .7; opacity: .55; }
+.china path { stroke: #ECE9DD; stroke-width: 1.7; opacity: .85; }
+.strip.seen .grease path { stroke-dashoffset: 0; transition: stroke-dashoffset .85s cubic-bezier(.45, .05, .3, 1) .25s; }
+.strip.seen .grease .g2 { transition-delay: .32s; }
+.strip.seen .china path { stroke-dashoffset: 0; transition: stroke-dashoffset .22s ease-out calc(.5s + var(--i) * .26s); }
+
+@media (max-width: 619px) {
+  .strip { translate: calc(var(--dx) * .35) 0; }
+  .strip-print:not(.strip-nums) span { opacity: .6; }
+  .strip-nums i + i { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .strip .grease path, .strip .china path { stroke-dashoffset: 0; transition: none !important; }
+}
+
+/* ───────── the viewer: one picture, alone on the paper ───────── */
+html.viewing { overflow: hidden; }
+.viewer { position: fixed; inset: 0; z-index: 80; background: var(--paper); display: grid; place-items: center;
+  padding: 56px clamp(52px, 8vw, 120px) 64px; opacity: 0; transition: opacity .22s; cursor: zoom-out; overscroll-behavior: contain; touch-action: pan-y; }
+.viewer[hidden] { display: none; }
+.viewer.on { opacity: 1; }
+.viewer-frame { display: grid; place-items: center; min-width: 0; min-height: 0; max-width: 100%; max-height: 100%; cursor: e-resize; }
+.viewer-frame img { display: block; max-width: min(100%, calc(100vw - 2 * clamp(52px, 8vw, 120px))); max-height: calc(100vh - 120px); max-height: calc(100dvh - 120px); width: auto; height: auto;
+  opacity: 0; transition: opacity .3s; outline: 1px solid rgba(49, 47, 40, .14); outline-offset: -1px; }
+.viewer-frame img.in { opacity: 1; }
+.viewer-frame img:not([src]) { visibility: hidden; }
+.viewer-frame:focus-visible { outline: none; }
+.viewer-turn { position: absolute; top: 50%; translate: 0 -50%; padding: 24px clamp(12px, 2.4vw, 36px); color: var(--muted); transition: color .15s; cursor: pointer; }
+.viewer-turn:hover, .viewer-turn:focus-visible { color: var(--ink); }
+.viewer-turn.prev { left: 0; } .viewer-turn.next { right: 0; }
+.viewer-turn svg { display: block; width: 11px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1; overflow: visible; }
+.viewer-close { position: absolute; top: 12px; right: var(--m); padding: 6px 0; color: var(--soft); cursor: pointer; }
+.viewer-close:hover { color: var(--ink); }
+.viewer-note, .viewer-count { position: absolute; bottom: 18px; cursor: zoom-out; }
+.viewer-note { left: var(--m); right: calc(var(--m) + 6rem); color: var(--ink); }
+.viewer-count { right: var(--m); }
+@media (max-width: 620px) {
+  .viewer { padding: 52px 14px 76px; }
+  .viewer-frame img { max-width: 100%; max-height: calc(100dvh - 140px); }
+  .viewer-turn { top: auto; bottom: 36px; translate: none; padding: 14px 22px; }
+  .viewer-turn.prev { left: auto; right: 64px; } .viewer-turn.next { right: 6px; }
+  .viewer-note { bottom: 14px; right: var(--m); }
+  .viewer-count { bottom: 56px; right: auto; left: var(--m); }
+}
+@media (prefers-reduced-motion: reduce) { .viewer, .viewer-frame img { transition: none; } }
