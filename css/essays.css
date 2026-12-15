@@ -16,10 +16,10 @@
 
 /* No picture: a blank sheet with the issue number, so the row still holds. */
 .essays .print.blank { display: grid; place-items: end start; height: 100%; aspect-ratio: 4 / 5; padding: 12px 14px; border: 1px solid var(--ink); background: var(--surface); }
-.essays .print.blank span { font: 500 clamp(40px, 5vw, 72px)/0.9 var(--display); font-stretch: 84%; letter-spacing: -0.03em; }
+.essays .print.blank span { font: 400 clamp(40px, 5vw, 72px)/0.9 var(--display); letter-spacing: -0.03em; }
 
 .essays .meta { color: var(--soft); margin-bottom: 9px; }
-.essays .title { font: 500 clamp(24px, 2.3vw, 34px)/1.04 var(--display); font-stretch: 84%; letter-spacing: -0.03em; text-wrap: balance; max-width: 16em;
+.essays .title { font: 400 clamp(24px, 2.3vw, 34px)/1.04 var(--display); letter-spacing: -0.03em; text-wrap: balance; max-width: 16em;
   text-decoration: underline; text-decoration-color: transparent; text-decoration-thickness: 1.5px; text-underline-offset: 0.16em; transition: text-decoration-color .2s; }
 .essays .post:hover .title, .essays .post:focus-visible .title { text-decoration-color: currentColor; }
 .essays .sub { margin-top: 8px; font-weight: 500; max-width: 30em; }

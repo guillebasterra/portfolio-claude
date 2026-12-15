@@ -1,3 +1,16 @@
 {
- "pictures": []
+ "pictures": [
+  {
+   "src": "sound/music.jpg",
+   "w": 1200,
+   "h": 1600,
+   "alt": ""
+  },
+  {
+   "src": "sound/music_guitar.jpg",
+   "w": 1207,
+   "h": 1600,
+   "alt": ""
+  }
+ ]
 }

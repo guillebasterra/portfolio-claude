@@ -5,7 +5,7 @@ import { beat } from './beat.js';
 import machine from './machine.js';
 
 const SOUNDCLOUD = 'https://soundcloud.com/basterra';
-const YOUTUBE = 'https://www.youtube.com/@willybasterra';
+const YOUTUBE = 'https://www.youtube.com/@b4sterra';
 const PLAYER = 'https://w.soundcloud.com/player/?' + new URLSearchParams({
   url: SOUNDCLOUD, color: '#312f28', auto_play: 'false', hide_related: 'true', show_comments: 'false',
   show_user: 'true', show_reposts: 'false', show_teaser: 'false', visual: 'false',

@@ -8,6 +8,7 @@ A static page. No build step.
 - `index.html`: the page and all its copy.
 - `css/base.css`: tokens (paper, ink, one red), type. `css/page.css`: layout. One css file per module.
 - `js/land.js`, `js/hero.js`: the hills and grass (WebGL, three.js) at the top and bottom of the page. Colours follow the sun's real height over New York.
+- `js/hand.js`: the paint-pen lettering for the title and section headings. No font: each letter is pen strokes in a table at the top of the file. Only the letters those words need exist; add a glyph there before using a new letter in an `<h2 data-hand>`.
 - `js/head.js`: the halftone head, from `assets/data/bricks.json`.
 - `js/figures.js`: the three live figures beside the projects.
 - `js/sheets.js`: the desk of drawings, the contact sheet, the viewer.

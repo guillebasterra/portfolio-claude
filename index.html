@@ -7,7 +7,6 @@
 <meta name="description" content="Guillermo Basterra. Software engineer in New York, working on LLM systems, evals and agents. Also drawings, film photographs, essays and house music.">
 <meta name="theme-color" content="#F5F5EF">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23F5F5EF'/%3E%3Ccircle cx='8' cy='8' r='3' fill='%23C82B18'/%3E%3C/svg%3E">
-<link rel="preload" href="assets/fonts/instrument-sans-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/departure-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/page.css">
@@ -39,7 +38,7 @@
 <section class="hero" id="hero" aria-label="Guillermo Basterra">
   <div class="hero-stick">
     <canvas id="sky" aria-hidden="true"></canvas>
-    <h1 class="name" id="name"><span>Guillermo</span><span>Basterra</span></h1>
+    <h1 class="name" id="name" data-hand data-fit data-lines="Guillermo|Basterra" data-delay="500">Guillermo Basterra</h1>
     <canvas id="land" aria-hidden="true"></canvas>
     <p class="hero-line">Software engineer in New York.<br>LLM systems, evals, agents.</p>
   </div>
@@ -64,7 +63,7 @@
 
 <!-- ─────────────── work ─────────────── -->
 <section class="work sec" id="work">
-  <header class="sec-head"><h2>Work</h2><a class="btn solid" href="assets/resume.pdf">Full resume ↗</a></header>
+  <header class="sec-head"><h2 data-hand>Work</h2><a class="btn solid" href="assets/resume.pdf">Full resume ↗</a></header>
 
   <div class="cv" id="cv">
     <h3 class="cap">Education</h3>
@@ -107,31 +106,31 @@
 
 <!-- ─────────────── drawing ─────────────── -->
 <section class="drawing sec" id="drawing">
-  <header class="sec-head"><h2>Drawing</h2><span class="cap" id="desk-count"></span></header>
+  <header class="sec-head"><h2 data-hand>Drawing</h2><span class="cap" id="desk-count"></span></header>
   <div class="desk" id="desk"></div>
 </section>
 
 <!-- ─────────────── photographs ─────────────── -->
 <section class="film sec" id="film">
-  <header class="sec-head"><h2>Photographs</h2><span class="cap" id="film-count"></span></header>
+  <header class="sec-head"><h2 data-hand>Photographs</h2><span class="cap" id="film-count"></span></header>
   <div class="contact-sheet" id="contact-sheet"></div>
 </section>
 
 <!-- ─────────────── writing ─────────────── -->
 <section class="writing sec" id="writing">
-  <header class="sec-head"><h2>Writing</h2><a class="btn solid" href="https://guillermobasterra.substack.com/">Read on Substack ↗</a></header>
+  <header class="sec-head"><h2 data-hand>Writing</h2><a class="btn solid" href="https://guillermobasterra.substack.com/">Read on Substack ↗</a></header>
   <div class="essays" id="essays"></div>
 </section>
 
 <!-- ─────────────── sound ─────────────── -->
 <section class="sound sec" id="sound">
-  <header class="sec-head"><h2>Sound</h2></header>
+  <header class="sec-head"><h2 data-hand>Sound</h2></header>
   <div class="sound-body" id="sound-body"></div>
 </section>
 
 <!-- ─────────────── contact ─────────────── -->
 <footer class="contact sec" id="contact">
-  <header class="sec-head"><h2>Contact</h2></header>
+  <header class="sec-head"><h2 data-hand>Contact</h2></header>
   <ul class="links">
     <li><a href="mailto:guillebasterra@gmail.com">Email <span aria-hidden="true">↗</span></a></li>
     <li><a href="https://github.com/guillebasterra">GitHub <span aria-hidden="true">↗</span></a></li>
@@ -139,7 +138,7 @@
     <li><a href="https://guillermobasterra.substack.com/">Substack <span aria-hidden="true">↗</span></a></li>
     <li><a href="https://x.com/b4sterra">X <span aria-hidden="true">↗</span></a></li>
     <li><a href="https://soundcloud.com/basterra">SoundCloud <span aria-hidden="true">↗</span></a></li>
-    <li><a href="https://www.youtube.com/@willybasterra">YouTube <span aria-hidden="true">↗</span></a></li>
+    <li><a href="https://www.youtube.com/@b4sterra">YouTube <span aria-hidden="true">↗</span></a></li>
     <li><a href="assets/resume.pdf">Resume <span aria-hidden="true">↗</span></a></li>
   </ul>
   <div class="outro"><canvas id="outro" aria-hidden="true"></canvas></div>

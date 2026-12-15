@@ -1,6 +1,7 @@
 // Boot: each part of the page is its own module and fails alone.
 
 const parts = [
+  ['hand', () => import('./hand.js'), () => document],
   ['hero', () => import('./hero.js'), () => document.getElementById('hero')],
   ['head', () => import('./head.js'), () => document.getElementById('head')],
   ['figures', () => import('./figures.js'), () => document.getElementById('work')],

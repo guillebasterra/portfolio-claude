@@ -1,8 +1,6 @@
 /* Tokens and page-level rules. Module styles live in their own files. */
-@font-face { font-family: "Instrument Sans"; font-style: normal; font-weight: 400 700; font-stretch: 75% 100%; font-display: swap;
-  src: url("../assets/fonts/instrument-sans-latin-standard-normal.woff2") format("woff2-variations"); }
-@font-face { font-family: "Instrument Sans"; font-style: italic; font-weight: 400 700; font-stretch: 75% 100%; font-display: swap;
-  src: url("../assets/fonts/instrument-sans-latin-standard-italic.woff2") format("woff2-variations"); }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 100 900; font-display: swap;
+  src: url("../assets/fonts/inter-latin-standard-normal.woff2") format("woff2-variations"); }
 @font-face { font-family: "Departure Mono"; font-style: normal; font-weight: 400; font-display: swap;
   src: url("../assets/fonts/departure-mono-latin-400-normal.woff2") format("woff2"); }
 
@@ -15,8 +13,8 @@
   --surface: #E9E7DE;
   --red: #C82B18;          /* the one accent. Ration it. */
 
-  --display: "Instrument Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;   /* headings: set with font-stretch 80-88%, weight 500, tight tracking */
-  --sans: "Instrument Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --display: "Helvetica Neue", Helvetica, "Inter", Arial, sans-serif;   /* large type: regular weight, tight tracking */
+  --sans: "Helvetica Neue", Helvetica, "Inter", Arial, sans-serif;
   --accent: #5E7F4E;       /* set from the landscape's colours at load; use for hovers and small marks */
   --mono: "Departure Mono", ui-monospace, "SF Mono", Menlo, monospace;
 
@@ -52,13 +50,13 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 90; pointer-event
 /* Section scaffold: a hairline, a number, a word. */
 section, footer.sec { position: relative; padding: 0 var(--m); }
 .sec { margin-top: var(--gap); scroll-margin-top: 64px; }
-.sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px 24px; flex-wrap: wrap;
+.sec-head { display: flex; align-items: center; justify-content: space-between; gap: 16px 24px; flex-wrap: wrap;
   border-top: 1px solid var(--rule); padding-top: 14px; margin-bottom: clamp(28px, 5vh, 56px); }
-.sec-head h2 { font: 500 clamp(40px, 5.2vw, 76px)/0.95 var(--display); font-stretch: 84%; letter-spacing: -0.03em; }
+.sec-head h2 { font: 400 clamp(44px, 5vw, 72px)/1 var(--display); letter-spacing: -0.03em; margin-bottom: -0.25em; }
 .sec-head h2 .cap { vertical-align: 0.9em; margin-right: 0.9em; letter-spacing: 0; }
 
 /* A link that looks like something to press. */
-.btn { display: inline-flex; align-items: center; gap: 0.5em; padding: 9px 14px 10px; border: 1px solid var(--ink); font: 500 15px/1 var(--sans); color: var(--ink);
+.btn { display: inline-flex; align-items: center; gap: 0.5em; padding: 9px 14px 10px; border: 1px solid var(--ink); font: 400 15px/1 var(--sans); color: var(--ink);
   text-decoration: none; background: transparent; transition: background-color .15s, color .15s; white-space: nowrap; }
 .btn:hover { background: var(--ink); color: var(--paper); }
 .btn.solid { background: var(--ink); color: var(--paper); }
@@ -66,7 +64,7 @@ section, footer.sec { position: relative; padding: 0 var(--m); }
 
 /* The index: always there, so you can see what is on the page and jump to it. */
 .index { position: fixed; z-index: 50; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: baseline; gap: 24px;
-  padding: 14px var(--m) 13px; font: 500 15px/1.2 var(--sans); border-bottom: 1px solid transparent; transition: background-color .3s, border-color .3s; }
+  padding: 14px var(--m) 13px; font: 400 15px/1.2 var(--sans); border-bottom: 1px solid transparent; transition: background-color .3s, border-color .3s; }
 .index.solid { background: color-mix(in srgb, var(--paper) 92%, transparent); border-bottom-color: color-mix(in srgb, var(--ink) 18%, transparent); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
 .index nav { display: flex; gap: clamp(14px, 2vw, 30px); }
 .index a { text-decoration: none; color: var(--ink); opacity: .62; transition: opacity .15s; }
@@ -87,3 +85,8 @@ section, footer.sec { position: relative; padding: 0 var(--m); }
   .index > a { display: none; }
   .index { justify-content: center; }
 }
+
+/* Paint-pen lettering (js/hand.js): the canvas stands in for the text. */
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.handed { line-height: 0; }
+canvas.hand { display: block; max-width: none; }
