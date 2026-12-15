@@ -13,7 +13,7 @@ A static page. No build step.
 - `js/sheets.js`: the desk of drawings, the contact sheet, the viewer.
 - `js/essays.js`: the newsletter preview. Refresh with `python3 tools/essays.py` after publishing.
 - `js/sound.js`, `js/machine.js`, `js/beat.js`: the sound section, the drum machine and the page-wide clock it drives. Pictures: drop into `assets/sound/`, run `python3 tools/sound.py`.
-- `assets/data/work.json`: the pictures. `select: true` gets more room on the desk and a red circle on the contact sheet.
+- `assets/data/work.json`: the pictures. `select: true` gets more room on the desk.
 - `test/`: one harness page per module.
 
 ## Adding pictures
