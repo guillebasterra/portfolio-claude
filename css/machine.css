@@ -1,5 +1,5 @@
 /* The drum machine: a ruled grid, filled boxes, small labels. */
-.mc { --lab: 3.4rem; --gg: 7px; max-width: 820px; outline: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+.mc { --lab: 3.4rem; --gg: 7px; max-width: 820px; container: mc / inline-size; outline: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
 .mc:focus-visible { outline: 1px solid var(--muted); outline-offset: 12px; }
 .mc button { color: var(--soft); }
 .mc button:hover { color: var(--ink); }
@@ -55,4 +55,21 @@
   .mc-key { margin-right: 4px; }
   .mc-bottom { padding-left: 0; }
   .mc-set { gap: 14px; }
+}
+
+/* Compact: when the machine is given a narrow column (the Sound section's aside). */
+@container mc (max-width: 600px) {
+  .mc-scope { height: 26px; }
+  .mc-top { gap: 8px 16px; margin: 8px 0 14px; }
+  .mc-row { --lab: 2.6rem; --gg: 4px; grid-template-columns: 2.6rem repeat(4, minmax(0, 1fr)); column-gap: 4px; }
+  .mc-play { width: 3.2rem !important; }
+  .mc-key { margin-right: 4px; }
+  .mc-step button { width: 18px; }
+  .mc-read { display: none; }
+  .mc-cell::after { inset: 2px; }
+  .mc-ruler { height: 18px; }
+  .mc-notes { height: 20px; margin-bottom: 4px; }
+  .mc .mc-note { height: 20px; line-height: 18px; }
+  .mc-bottom { margin-top: 14px; padding-left: 0; gap: 6px 16px; }
+  .mc-set { gap: 12px; }
 }

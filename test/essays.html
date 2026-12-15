@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>essays harness</title>
+<base href="../">
+<link rel="stylesheet" href="css/base.css"><link rel="stylesheet" href="css/essays.css">
+</head><body>
+<section class="writing sec" id="writing" style="margin-top:40px">
+  <header class="sec-head"><h2>Writing</h2><a class="btn solid" href="https://guillermobasterra.substack.com/">Read on Substack ↗</a></header>
+  <div class="essays" id="essays"></div>
+</section>
+<script type="module">
+  // ?n=6 repeats the posts to test other counts; ?noimg drops the second picture
+  const q = new URLSearchParams(location.search);
+  if (q.has('n') || q.has('noimg')) {
+    const real = fetch;
+    window.fetch = async (u, ...a) => {
+      const r = await real(u, ...a);
+      if (!String(u).includes('essays.json')) return r;
+      let d = await r.json(); const n = +(q.get('n') || d.length);
+      d = Array.from({ length: n }, (_, i) => ({ ...d[i % d.length] }));
+      if (q.has('noimg')) d[1].image = null;
+      return new Response(JSON.stringify(d));
+    };
+  }
+  const m = await import('./js/essays.js');
+  await m.default(document.getElementById('essays'));
+  document.querySelectorAll('[data-rise]').forEach((n) => n.classList.add('seen'));
+</script>
+</body></html>

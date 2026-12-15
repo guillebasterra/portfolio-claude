@@ -1,0 +1,42 @@
+/* The Sound section: music on the left, prints and a small drum machine on the right. */
+.sound-body { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: clamp(12px, 1.6vw, 24px); align-items: start; }
+.snd-main { grid-column: 1 / span 7; min-width: 0; }
+.snd-aside { grid-column: 9 / span 4; min-width: 0; }
+
+.snd-lead { font-size: clamp(18px, 1.5vw, 22px); line-height: 1.4; max-width: 30rem; }
+.snd-links { display: flex; flex-wrap: wrap; gap: 0 clamp(24px, 3.4vw, 56px); margin-top: clamp(14px, 2.4vh, 26px); }
+.snd-links a { font: 500 clamp(38px, 5vw, 76px)/1.04 var(--display); font-stretch: 84%; letter-spacing: -0.03em; text-decoration: none; white-space: nowrap;
+  border-bottom: 2px solid transparent; transition: border-color .15s, color .15s; }
+.snd-links a span { display: inline-block; font-size: 0.6em; vertical-align: 0.32em; transition: translate .2s; }
+.snd-links a:hover { border-bottom-color: currentColor; }
+.snd-links a:hover span { translate: 0.12em -0.12em; }
+
+.snd-player { position: relative; margin-top: clamp(26px, 4.6vh, 48px); height: 300px; border: 1px solid var(--ink); background: var(--paper); }
+.snd-player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; opacity: 0; transition: opacity .5s; }
+.snd-player.ready iframe { opacity: 1; }
+.snd-wait { position: absolute; left: 14px; right: 14px; top: 12px; margin: 0; }
+
+/* Prints: hard corners, laid down a little crooked. They do nothing when pressed. */
+.snd-prints { display: flex; align-items: flex-start; margin: 4px 0 clamp(24px, 4vh, 44px); padding: 0 12% 0 6%; }
+.snd-print { flex: 1 1 0; min-width: 0; margin: 0; rotate: var(--r); border: 1px solid color-mix(in srgb, var(--ink) 22%, transparent); background: var(--paper); }
+.snd-print img { display: block; width: 100%; height: auto; aspect-ratio: var(--ar); object-fit: cover; -webkit-user-select: none; user-select: none; }
+.snd-print + .snd-print { margin-left: -9%; margin-top: 9%; }
+.snd-print:nth-child(3) { margin-top: -3%; }
+.snd-prints[data-n="1"] { padding: 0 14% 0 6%; }
+
+.snd-toy-label { margin: 0 0 6px; color: var(--soft); }
+.snd-machine { max-width: 520px; }
+
+@media (max-width: 1000px) {
+  .snd-main { grid-column: 1 / -1; }
+  .snd-aside { grid-column: 1 / -1; margin-top: clamp(40px, 8vh, 72px); display: grid; grid-template-columns: minmax(0, 1fr); }
+  .snd-prints { max-width: 460px; }
+  .snd-player { height: 300px; }
+}
+@media (min-width: 620px) and (max-width: 1000px) {
+  .has-prints .snd-aside { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); column-gap: 32px; align-items: start; }
+}
+@media (max-width: 520px) {
+  .snd-links { flex-direction: column; gap: 2px; }
+  .snd-links a { font-size: clamp(40px, 13vw, 56px); align-self: flex-start; }
+}

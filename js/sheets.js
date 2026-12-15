@@ -1,10 +1,37 @@
 // The desk (drawings), the contact sheet (photographs) and the viewer they share.
-import { rng, handPath, onceVisible, loadJSON, el, reducedMotion, clamp } from './util.js';
+import { rng, loadJSON, el, reducedMotion, clamp } from './util.js';
 
 const A = (p) => new URL('assets/' + p, document.baseURI).href;
-const mid = (it) => A('mid/' + it.src);
+const mid = (it) => A(it.mid || 'mid/' + it.src);
 const srcset = (it) => `${A(it.thumb)} ${Math.round(180 * Math.max(1, it.w / it.h))}w, ${mid(it)} ${it.w >= it.h ? 720 : Math.round(720 * it.w / it.h)}w`;
 const cap1 = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+const says = (it, fallback) => (it.caption || '').trim() || fallback;
+
+// Pictures load a screen or so before they are needed. Each one is given its
+// address by an observer (not the browser's own lazy loading, which can leave a
+// frame blank inside a rotated strip), tries once more if the request fails,
+// and is checked again after the page has settled.
+const loader = new IntersectionObserver((es) => {
+  for (const e of es) if (e.isIntersecting) { loader.unobserve(e.target); feed(e.target); }
+}, { rootMargin: '900px 0px 900px 0px' });
+function feed(img, again = false) {
+  const p = img._pic; if (!p) return;
+  if (again) { img.removeAttribute('srcset'); img.src = p.src + (p.src.includes('?') ? '&' : '?') + 'r=' + Date.now(); return; }
+  if (p.sizes) img.sizes = p.sizes;
+  if (p.srcset) img.srcset = p.srcset;
+  img.src = p.src;
+}
+function picture(attrs, pic) {
+  const img = el('img', { alt: '', draggable: 'false', ...attrs });
+  img._pic = pic; img._tries = 0;
+  img.addEventListener('error', () => { if (img._tries++ < 2) setTimeout(() => feed(img, true), 300 * img._tries); });
+  loader.observe(img);
+  return img;
+}
+const dead = (img) => img.isConnected && img._pic && img.getAttribute('src') && img.complete && img.naturalWidth === 0;
+function sweep() { document.querySelectorAll('.sheet img, .frame img').forEach((img) => { if (dead(img) && img._tries++ < 3) feed(img, true); }); }
+addEventListener('load', () => { setTimeout(sweep, 1500); setTimeout(sweep, 6000); });
+addEventListener('pageshow', (e) => { if (e.persisted) sweep(); });
 
 export default async function init(doc = document) {
   const work = await loadJSON('assets/data/work.json');
@@ -24,11 +51,11 @@ function makeDesk(desk, items, viewer) {
   const fine = matchMedia('(hover: hover) and (pointer: fine)');
   let top = 1;
   const sheets = items.map((it, i) => {
-    const img = el('img', { alt: '', loading: 'lazy', decoding: 'async', draggable: 'false', width: it.w, height: it.h, srcset: srcset(it), src: mid(it) });
-    const note = el('span', { class: 'cap sheet-note', 'aria-hidden': 'true', text: it.caption });
-    const b = el('button', { class: 'sheet' + (it.select ? ' pick' : ''), type: 'button', 'aria-label': cap1(it.caption) + '. Open.' }, img, note);
+    const img = picture({ width: it.w, height: it.h }, { srcset: srcset(it), src: mid(it) });
+    const note = it.caption ? el('span', { class: 'cap sheet-note', 'aria-hidden': 'true', text: it.caption }) : null;
+    const b = el('button', { class: 'sheet' + (it.select ? ' pick' : ''), type: 'button', 'aria-label': cap1(says(it, 'drawing')) + '. Open.' }, img, note);
     const s = { it, i, b, img, x: 0, y: 0, w: 0, h: 0, r: 0, vx: 0, vy: 0, tx: 0, ty: 0, held: false, lift: 0 };
-    b.addEventListener('click', (e) => { if (s.dragged) { s.dragged = false; e.preventDefault(); return; } viewer.open(items, i, b); });
+    b.addEventListener('click', (e) => { if (s.dragged) { s.dragged = false; e.preventDefault(); return; } viewer.open(items, i, b, 'drawing'); });
     desk.append(b);
     return s;
   });
@@ -141,9 +168,6 @@ function makeContactSheet(root, items, viewer) {
     root.textContent = '';
     const r = rng(35);
     const n = items.length, strips = Math.ceil(n / per);
-    // a few marks in white china pencil, on frames that were passed over
-    const plain = items.map((it, i) => (it.select ? -1 : i)).filter((i) => i >= 0);
-    const cross = plain[Math.floor(plain.length * 0.21)], tick = plain[Math.floor(plain.length * 0.62)], tick2 = plain[Math.floor(plain.length * 0.87)];
     for (let s = 0; s < strips; s++) {
       const part = items.slice(s * per, s * per + per);
       const strip = el('div', { class: 'strip', style: `--n:${part.length};--per:${per};--dx:${r.range(-9, 9).toFixed(1)}px;--rot:${r.range(-0.28, 0.28).toFixed(2)}deg` });
@@ -154,54 +178,17 @@ function makeContactSheet(root, items, viewer) {
         const i = s * per + j, num = i + 1, tall = it.h > it.w * 1.05;
         head.append(el('span', { text: (i + s) % 3 === 0 ? STOCK : (i + s) % 3 === 1 ? '' : '▸ ' + String(11 + ((i * 7) % 23)).padStart(2, '0') }));
         foot.append(el('span', {}, el('i', { text: '▸' + num }), el('i', { text: num + 'a' })));
-        const img = el('img', { alt: '', loading: 'lazy', decoding: 'async', draggable: 'false', srcset: srcset(it), sizes: `(min-width: 1000px) 16vw, (min-width: 620px) 24vw, 32vw`, src: A(it.thumb) });
-        const b = el('button', { class: 'frame' + (tall ? ' tall' : '') + (it.select ? ' pick' : ''), type: 'button', 'aria-label': `Frame ${num}: ${it.caption}. Open.` }, img);
-        b.addEventListener('click', () => viewer.open(items, i, b));
-        if (it.select) b.append(loop(rng(900 + it.n)));
-        else if (i === cross) b.append(mark('cross', rng(40 + i)));
-        else if (i === tick || i === tick2) b.append(mark('tick', rng(40 + i)));
+        const img = picture({}, { srcset: srcset(it), sizes: `(min-width: 1000px) 16vw, (min-width: 620px) 24vw, 32vw`, src: A(it.thumb) });
+        const b = el('button', { class: 'frame' + (tall ? ' tall' : ''), type: 'button', 'aria-label': `Frame ${num}: ${says(it, 'photograph')}. Open.` }, img);
+        b.addEventListener('click', () => viewer.open(items, i, b, 'photograph'));
         frames.append(b);
       });
       strip.append(head, frames, foot);
       root.append(strip);
-      onceVisible(strip, () => strip.classList.add('seen'), '0px 0px -22% 0px');
     }
   };
   build();
   new ResizeObserver(build).observe(root);
-}
-
-// A red grease-pencil loop round a frame, in a 150 × 100 box. It overshoots its start, the way a hand does.
-function loop(r) {
-  const svg = el('svg', { class: 'grease', viewBox: '0 0 150 100', 'aria-hidden': 'true' });
-  const cx = 75 + r.range(-3, 3), cy = 50 + r.range(-3, 3), rx = 80 + r.range(-3, 5), ry = 58 + r.range(-3, 5);
-  const a0 = r.range(-2.5, -1.9), turns = r.range(1.1, 1.2), tilt = r.range(-0.07, 0.07), N = 30, pts = [];
-  for (let k = 0; k <= N; k++) {
-    const t = k / N, a = a0 + t * turns * Math.PI * 2, drift = 1 + 0.07 * (t - 0.5);
-    const x = Math.cos(a) * rx * drift, y = Math.sin(a) * ry * drift;
-    pts.push([cx + x * Math.cos(tilt) - y * Math.sin(tilt), cy + x * Math.sin(tilt) + y * Math.cos(tilt)]);
-  }
-  const d = handPath(pts, r, 1.5);
-  // two passes: the waxy body and a thinner, slightly offset one, so the line has some tooth
-  svg.append(el('path', { svg: 1, d, pathLength: 1, class: 'g1' }), el('path', { svg: 1, d: handPath(pts.map(([x, y]) => [x + 0.5, y - 0.4]), r, 1.1), pathLength: 1, class: 'g2' }));
-  return svg;
-}
-
-function mark(kind, r) {
-  const svg = el('svg', { class: 'china ' + kind, viewBox: '0 0 150 100', 'aria-hidden': 'true' });
-  const line = (a, b, i) => {
-    const pts = [a, [(a[0] + b[0]) / 2 + r.range(-3, 3), (a[1] + b[1]) / 2 + r.range(-3, 3)], b];
-    svg.append(el('path', { svg: 1, d: handPath(pts, r, 0.8), pathLength: 1, style: `--i:${i}` }));
-  };
-  if (kind === 'cross') {
-    line([22 + r.range(-6, 6), 12 + r.range(-4, 4)], [126 + r.range(-6, 6), 90 + r.range(-4, 4)], 0);
-    line([130 + r.range(-6, 6), 10 + r.range(-4, 4)], [24 + r.range(-6, 6), 88 + r.range(-4, 4)], 1);
-  } else {
-    const x = 118 + r.range(-4, 4), y = 76 + r.range(-4, 4);
-    line([x - 12, y - 6], [x - 4, y + 7], 0);
-    line([x - 4, y + 7], [x + 22, y - 30], 1);
-  }
-  return svg;
 }
 
 /* ───────────────────────────── the viewer ───────────────────────────── */
@@ -226,17 +213,17 @@ function makeViewer(doc) {
     const full = new Image();
     full.onload = full.onerror = () => {
       if (my !== token) return;
-      img.src = full.src; img.alt = it.caption;
+      img.src = full.src; img.alt = says(it, set.kind || 'picture');
       img.style.aspectRatio = `${it.w} / ${it.h}`;
       requestAnimationFrame(() => requestAnimationFrame(() => img.classList.add('in')));
     };
     full.src = A(it.src);
-    note.textContent = it.caption;
+    note.textContent = it.caption || '';
     count.textContent = `${String(at + 1).padStart(2, '0')} / ${set.length}`;
     for (const d of [1, -1]) { const p = new Image(); p.src = A(set[(at + d + set.length) % set.length].src); }
   };
-  const open = (items, i, opener) => {
-    set = items; from = opener || doc.activeElement;
+  const open = (items, i, opener, kind = 'picture') => {
+    set = items; set.kind = kind; from = opener || doc.activeElement;
     root.hidden = false;
     doc.documentElement.classList.add('viewing');
     void root.offsetWidth; root.classList.add('on');

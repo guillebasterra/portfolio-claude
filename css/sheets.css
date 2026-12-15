@@ -48,26 +48,11 @@
 .frame:hover img, .frame:focus-visible img { filter: none; }
 .frame:focus-visible { outline: 1px solid var(--paper); outline-offset: 2px; z-index: 2; }
 
-/* pencil on the sheet */
-.grease, .china { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 3; }
-.grease path, .china path { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
-.grease path { stroke: var(--red); }
-.grease .g1 { stroke-width: 2.1; opacity: .92; }
-.grease .g2 { stroke-width: .7; opacity: .55; }
-.china path { stroke: #ECE9DD; stroke-width: 1.7; opacity: .85; }
-.strip.seen .grease path { stroke-dashoffset: 0; transition: stroke-dashoffset .85s cubic-bezier(.45, .05, .3, 1) .25s; }
-.strip.seen .grease .g2 { transition-delay: .32s; }
-.strip.seen .china path { stroke-dashoffset: 0; transition: stroke-dashoffset .22s ease-out calc(.5s + var(--i) * .26s); }
-
 @media (max-width: 619px) {
   .strip { translate: calc(var(--dx) * .35) 0; }
   .strip-print:not(.strip-nums) span { opacity: .6; }
   .strip-nums i + i { display: none; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .strip .grease path, .strip .china path { stroke-dashoffset: 0; transition: none !important; }
-}
-
 /* ───────── the viewer: one picture, alone on the paper ───────── */
 html.viewing { overflow: hidden; }
 .viewer { position: fixed; inset: 0; z-index: 80; background: var(--paper); display: grid; place-items: center;

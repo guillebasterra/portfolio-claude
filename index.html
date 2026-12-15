@@ -7,7 +7,7 @@
 <meta name="description" content="Guillermo Basterra. Software engineer in New York, working on LLM systems, evals and agents. Also drawings, film photographs, essays and house music.">
 <meta name="theme-color" content="#F5F5EF">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23F5F5EF'/%3E%3Ccircle cx='8' cy='8' r='3' fill='%23C82B18'/%3E%3C/svg%3E">
-<link rel="preload" href="assets/fonts/bodoni-moda-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/instrument-sans-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/departure-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/page.css">
@@ -15,184 +15,134 @@
 <link rel="stylesheet" href="css/figures.css">
 <link rel="stylesheet" href="css/sheets.css">
 <link rel="stylesheet" href="css/machine.css">
-<link rel="stylesheet" href="css/plants.css">
+<link rel="stylesheet" href="css/essays.css">
+<link rel="stylesheet" href="css/sound.css">
 <script type="importmap">{ "imports": { "three": "./vendor/three.min.js" } }</script>
 </head>
 <body>
 
-<header class="index cap" id="index">
-  <a href="#top">guillermo basterra</a>
+<header class="index" id="index">
+  <a href="#top">Guillermo Basterra</a>
   <nav aria-label="Sections">
-    <a href="#work">work</a>
-    <a href="#writing">writing</a>
-    <a href="#drawing" class="opt">drawing</a>
-    <a href="#film" class="opt">film</a>
-    <a href="#sound">sound</a>
-    <a href="#contact">contact</a>
+    <a href="#work">Work</a>
+    <a href="#drawing">Drawing</a>
+    <a href="#film">Photographs</a>
+    <a href="#writing">Writing</a>
+    <a href="#sound">Sound</a>
+    <a href="#contact">Contact</a>
   </nav>
 </header>
 
 <main id="top">
 
-<!-- ─────────────── hero: a dune, a name behind it, someone running ─────────────── -->
+<!-- ─────────────── hero: hills, grass, weather ─────────────── -->
 <section class="hero" id="hero" aria-label="Guillermo Basterra">
   <div class="hero-stick">
-  <h1 class="name" id="name"><span>Guillermo</span><span>Basterra</span></h1>
-  <canvas id="terrain" aria-hidden="true"></canvas>
-  <canvas id="runner" aria-hidden="true"></canvas>
-
-  <p class="cap hero-tl">software engineer<br>llm systems, evals, agents</p>
-  <p class="cap hero-tr">cornell tech, new york<br><span id="coords">40.7557° n, 73.9560° w</span><br><span id="clock">&nbsp;</span></p>
-  <p class="cap hero-bl" id="fig0">fig. 0 — dune. light from the sun over new york, as it stands now.</p>
-  <p class="cap hero-br"><a href="#about" aria-label="Scroll to about">↓</a></p>
+    <canvas id="sky" aria-hidden="true"></canvas>
+    <h1 class="name" id="name"><span>Guillermo</span><span>Basterra</span></h1>
+    <canvas id="land" aria-hidden="true"></canvas>
+    <p class="hero-line">Software engineer in New York.<br>LLM systems, evals, agents.</p>
   </div>
 </section>
 
 <!-- ─────────────── about ─────────────── -->
 <section class="about sec" id="about">
   <div class="about-grid">
-    <div class="about-head" id="head" role="img" aria-label="Guillermo's head, rebuilt from dots. Move over it to turn it."></div>
+    <div class="about-head" id="head" role="img" aria-label="Guillermo's head, rebuilt from dots. Drag to turn it."></div>
     <div class="about-text">
-      <p class="lede" data-rise>I’m Guillermo. I build and evaluate LLM systems: agents, the pipelines that test them, and the layers that let people trust what they do.</p>
-      <p data-rise style="--d:.08s">I’m a computer science master’s student at Cornell Tech in New York. Lately I’m working on agentic commerce and thinking about AI safety. I’m looking for full-time applied AI roles starting summer 2027.</p>
-      <p data-rise style="--d:.16s">I grew up in Madrid and London. Away from the screen I run, draw and paint, shoot 35mm film, write essays, and DJ and produce house music.</p>
-      <p class="cap about-links" data-rise style="--d:.24s">
-        <a href="assets/resume.pdf">resume</a>
-        <a href="mailto:guillebasterra@gmail.com">email</a>
-        <a href="https://github.com/guillebasterra">github</a>
-        <a href="https://www.linkedin.com/in/guillermo-basterra-diezhandino">linkedin</a>
+      <p data-rise>I’m Guillermo, a computer science master’s student at Cornell Tech in New York. I build and evaluate LLM systems: agents, the pipelines that test them, and the layers that let people trust what they do. I’ve done that at Prior Foundry, Kantar and Pencil AI. Lately I’ve been working on agentic commerce and thinking about AI safety, and I’m looking for full-time applied AI roles starting summer 2027.</p>
+      <p data-rise style="--d:.08s">I grew up in Madrid and London. In my free time I run, draw and paint, shoot 35mm film, write essays, and DJ and produce house music.</p>
+      <p class="about-links" data-rise style="--d:.16s">
+        <a class="btn solid" href="assets/resume.pdf">Resume ↗</a>
+        <a class="btn" href="mailto:guillebasterra@gmail.com">Email</a>
+        <a class="btn" href="https://github.com/guillebasterra">GitHub ↗</a>
+        <a class="btn" href="https://www.linkedin.com/in/guillermo-basterra-diezhandino">LinkedIn ↗</a>
       </p>
     </div>
   </div>
-  <div class="plant sm-hide" data-plant="grass" data-seed="3" aria-hidden="true"></div>
 </section>
 
 <!-- ─────────────── work ─────────────── -->
 <section class="work sec" id="work">
-  <header class="sec-head"><span class="cap">01</span><h2>work</h2><a class="cap" href="assets/resume.pdf">full resume ↗</a></header>
+  <header class="sec-head"><h2>Work</h2><a class="btn solid" href="assets/resume.pdf">Full resume ↗</a></header>
 
-  <ol class="cv" id="cv">
-    <li data-rise>
-      <span class="cap when">2026–27</span>
-      <span class="who">Cornell Tech</span>
-      <span class="what">M.Eng, computer science</span>
-      <p class="how">Deep learning, networks and markets, trust and safety. New York.</p>
-    </li>
-    <li data-rise>
-      <span class="cap when">2026</span>
-      <span class="who">Prior Foundry</span>
-      <span class="what">Research engineer, policy simulation</span>
-      <p class="how">Built the validation pipeline for an LLM policy simulator: survey-grounded agent populations benchmarked against 227,000 rows of real social-science outcomes. Shipped the company’s first CI/CD.</p>
-    </li>
-    <li data-rise>
-      <span class="cap when">2025</span>
-      <span class="who">Kantar</span>
-      <span class="what">Applied AI engineer, digital twins</span>
-      <p class="how">Co-built a platform that simulates consumer segments with LLM personas, alongside Microsoft engineers. Designed the reasoning report: a trace of why each simulated person chose what they did.</p>
-    </li>
-    <li data-rise>
-      <span class="cap when">2024</span>
-      <span class="who">Pencil AI</span>
-      <span class="what">Applied AI engineer, ad evaluation</span>
-      <p class="how">Led a Gemini-based video-ad evaluator built with Google’s Creative Works team. Seven minutes per video down to twenty-five seconds, holding 90% accuracy, with a multi-agent consensus protocol.</p>
-    </li>
-    <li data-rise>
-      <span class="cap when">2023</span>
-      <span class="who">USC Center for AI in Society</span>
-      <span class="what">Research assistant, wildfire models</span>
-      <p class="how">A data pipeline and LSTM/CNN models predicting where wildfires start and how they spread.</p>
-    </li>
-    <li data-rise>
-      <span class="cap when">2022</span>
-      <span class="who">Google DeepMind</span>
-      <span class="what">Mentee</span>
-      <p class="how">One of four, for three months under a DeepMind research scientist.</p>
-    </li>
-    <li data-rise>
-      <span class="cap when">2022–26</span>
-      <span class="who">University of Southern California</span>
-      <span class="what">B.S., computer science</span>
-      <p class="how">Operating systems, natural language processing, search engines, theory of computation. Los Angeles.</p>
-    </li>
-  </ol>
-
-  <div class="made">
-    <article class="proj" data-rise>
-      <div class="fig" data-fig="paywall" role="img" aria-label="Agents queue at a gate; each pays a fraction of a cent and passes through to an article."></div>
-      <div class="proj-text">
-        <p class="cap">fig. 1 — 2026</p>
-        <h3><a href="https://github.com/guillebasterra/Agent-Content-Paywall">A paywall for AI agents</a></h3>
-        <p>Sells articles to AI agents, one paid read at a time. Agents pay a fraction of a cent per read, writers get paid, and a signed receipt licenses each read. I led engineering on it at Cornell Tech’s Product Studio.</p>
-        <p class="cap">python · fastapi · stripe mpp · mcp</p>
-      </div>
-    </article>
-    <article class="proj" data-rise>
-      <div class="fig" data-fig="crowd" role="img" aria-label="One hundred small figures on a dance floor, moving to the beat."></div>
-      <div class="proj-text">
-        <p class="cap">fig. 2 — 2026</p>
-        <h3><a href="https://github.com/guillebasterra/DJ-to-Agents">Agent Crowd</a></h3>
-        <p>One hundred simulated agents that dance to a live DJ set. These ones are listening to the drum machine <a href="#sound">further down</a>.</p>
-        <p class="cap">python · multi-agent simulation · audio analysis</p>
-      </div>
-    </article>
-    <article class="proj" data-rise>
-      <div class="fig" data-fig="taste" role="img" aria-label="My drawings and photographs, arranged by how alike they look."></div>
-      <div class="proj-text">
-        <p class="cap">fig. 3 — 2026</p>
-        <h3><a href="https://github.com/guillebasterra/embedded-taste-profile">Taste profile</a></h3>
-        <p>The images I save, embedded and clustered into a profile any agent can query before it makes a visual decision. This page was designed against it.</p>
-        <p class="cap">python · siglip · clustering · mcp</p>
-      </div>
-    </article>
+  <div class="cv" id="cv">
+    <h3 class="cap">Education</h3>
+    <ol>
+      <li><span class="cap when">2026–27</span><span class="who">Cornell Tech</span><span class="what">M.Eng, computer science</span><span class="how">Deep learning, networks and markets, trust and safety.</span></li>
+      <li><span class="cap when">2022–26</span><span class="who">University of Southern California</span><span class="what">B.S., computer science</span><span class="how">Operating systems, NLP, search engines, theory of computation.</span></li>
+    </ol>
+    <h3 class="cap">Experience</h3>
+    <ol>
+      <li><span class="cap when">2026</span><span class="who">Prior Foundry</span><span class="what">Research engineer</span><span class="how">The validation pipeline for an LLM policy simulator: agent populations benchmarked against 227,000 real survey outcomes.</span></li>
+      <li><span class="cap when">2025</span><span class="who">Kantar</span><span class="what">Applied AI engineer</span><span class="how">LLM personas that simulate consumer segments, with a trace of why each one chose what it did.</span></li>
+      <li><span class="cap when">2024</span><span class="who">Pencil AI</span><span class="what">Applied AI engineer</span><span class="how">A Gemini video-ad evaluator built with Google: seven minutes per video down to twenty-five seconds.</span></li>
+      <li><span class="cap when">2023</span><span class="who">USC Center for AI in Society</span><span class="what">Research assistant</span><span class="how">LSTM and CNN models predicting where wildfires start and spread.</span></li>
+    </ol>
   </div>
-</section>
 
-<!-- ─────────────── writing ─────────────── -->
-<section class="writing sec" id="writing">
-  <header class="sec-head"><span class="cap">02</span><h2>writing</h2><a class="cap" href="https://guillermobasterra.substack.com/">substack ↗</a></header>
-  <div class="plant sm-hide" data-plant="fig" data-seed="7" data-root="top-right" data-accent aria-hidden="true"></div>
-  <ol class="essays" id="essays"></ol>
+  <div class="made-head">
+    <h3 class="cap">Projects</h3>
+    <p>Lately: agents, and the layers that make them trustworthy.</p>
+    <a class="btn" href="https://github.com/guillebasterra">All on GitHub ↗</a>
+  </div>
+  <div class="made">
+    <a class="proj" href="https://github.com/guillebasterra/Agent-Content-Paywall">
+      <div class="fig" data-fig="paywall" role="img" aria-label="Agents queue at a gate; each pays a fraction of a cent and passes through to an article."></div>
+      <h4>A paywall for AI agents <span aria-hidden="true">↗</span></h4>
+      <p>Agents pay a fraction of a cent to read an article, and the writer gets paid.</p>
+    </a>
+    <a class="proj" href="https://github.com/guillebasterra/DJ-to-Agents">
+      <div class="fig" data-fig="crowd" role="img" aria-label="One hundred small figures on a dance floor, moving to the beat."></div>
+      <h4>Agent Crowd <span aria-hidden="true">↗</span></h4>
+      <p>One hundred simulated agents dancing to a live DJ set.</p>
+    </a>
+    <a class="proj" href="https://github.com/guillebasterra/embedded-taste-profile">
+      <div class="fig" data-fig="taste" role="img" aria-label="My drawings and photographs, arranged by how alike they look."></div>
+      <h4>Taste profile <span aria-hidden="true">↗</span></h4>
+      <p>The images I save, embedded into a profile any agent can query.</p>
+    </a>
+  </div>
 </section>
 
 <!-- ─────────────── drawing ─────────────── -->
 <section class="drawing sec" id="drawing">
-  <header class="sec-head"><span class="cap">03</span><h2>drawing, painting</h2><span class="cap" id="desk-count"></span></header>
+  <header class="sec-head"><h2>Drawing</h2><span class="cap" id="desk-count"></span></header>
   <div class="desk" id="desk"></div>
 </section>
 
-<!-- ─────────────── film ─────────────── -->
+<!-- ─────────────── photographs ─────────────── -->
 <section class="film sec" id="film">
-  <header class="sec-head"><span class="cap">04</span><h2>photographs, mostly 35mm</h2><span class="cap" id="film-count"></span></header>
+  <header class="sec-head"><h2>Photographs</h2><span class="cap" id="film-count"></span></header>
   <div class="contact-sheet" id="contact-sheet"></div>
+</section>
+
+<!-- ─────────────── writing ─────────────── -->
+<section class="writing sec" id="writing">
+  <header class="sec-head"><h2>Writing</h2><a class="btn solid" href="https://guillermobasterra.substack.com/">Read on Substack ↗</a></header>
+  <div class="essays" id="essays"></div>
 </section>
 
 <!-- ─────────────── sound ─────────────── -->
 <section class="sound sec" id="sound">
-  <header class="sec-head"><span class="cap">05</span><h2>sound</h2><a class="cap" href="https://soundcloud.com/basterra">soundcloud ↗</a></header>
-  <div class="sound-grid">
-    <div class="sound-text">
-      <p data-rise>I DJ and produce house music. The mixes are on SoundCloud. This is a small drum machine; it is yours for as long as you’re here.</p>
-    </div>
-    <div class="machine" id="machine"></div>
-  </div>
-  <div class="plant sm-hide" data-plant="vine" data-seed="11" aria-hidden="true"></div>
+  <header class="sec-head"><h2>Sound</h2></header>
+  <div class="sound-body" id="sound-body"></div>
 </section>
 
 <!-- ─────────────── contact ─────────────── -->
 <footer class="contact sec" id="contact">
-  <header class="sec-head"><span class="cap">06</span><h2>contact</h2><span class="cap" id="year"></span></header>
-  <p class="hello"><a href="mailto:guillebasterra@gmail.com">Say hello</a></p>
-  <ul class="links cap">
-    <li><a href="mailto:guillebasterra@gmail.com">email</a></li>
-    <li><a href="https://github.com/guillebasterra">github</a></li>
-    <li><a href="https://www.linkedin.com/in/guillermo-basterra-diezhandino">linkedin</a></li>
-    <li><a href="https://guillermobasterra.substack.com/">substack</a></li>
-    <li><a href="https://x.com/b4sterra">x</a></li>
-    <li><a href="https://soundcloud.com/basterra">soundcloud</a></li>
-    <li><a href="assets/resume.pdf">resume</a></li>
+  <header class="sec-head"><h2>Contact</h2></header>
+  <ul class="links">
+    <li><a href="mailto:guillebasterra@gmail.com">Email <span aria-hidden="true">↗</span></a></li>
+    <li><a href="https://github.com/guillebasterra">GitHub <span aria-hidden="true">↗</span></a></li>
+    <li><a href="https://www.linkedin.com/in/guillermo-basterra-diezhandino">LinkedIn <span aria-hidden="true">↗</span></a></li>
+    <li><a href="https://guillermobasterra.substack.com/">Substack <span aria-hidden="true">↗</span></a></li>
+    <li><a href="https://x.com/b4sterra">X <span aria-hidden="true">↗</span></a></li>
+    <li><a href="https://soundcloud.com/basterra">SoundCloud <span aria-hidden="true">↗</span></a></li>
+    <li><a href="https://www.youtube.com/@willybasterra">YouTube <span aria-hidden="true">↗</span></a></li>
+    <li><a href="assets/resume.pdf">Resume <span aria-hidden="true">↗</span></a></li>
   </ul>
-  <div class="plant" data-plant="fern" data-seed="5" aria-hidden="true"></div>
-  <p class="cap colophon">Set in Bodoni Moda and Departure Mono. The dune, the head, the plants and the figures are drawn by code as you look at them; the plants grow from a seed that changes each day, so today’s are today’s only. The drawings, paintings and photographs are mine, made by hand.</p>
+  <div class="outro"><canvas id="outro" aria-hidden="true"></canvas></div>
 </footer>
 
 </main>

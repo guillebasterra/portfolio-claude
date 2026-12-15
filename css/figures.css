@@ -1,10 +1,3 @@
-/* The three live figures beside the projects. No frame: they sit on the paper. */
+/* The three small figures on the project cards. No frame: they sit on the paper. */
 .fig { position: relative; width: 100%; aspect-ratio: 16 / 10; }
-.fig canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.fig[data-fig="paywall"] { aspect-ratio: 16 / 8; }
-.fig[data-fig="taste"] canvas { touch-action: pan-y; cursor: crosshair; }
-
-@media (max-width: 720px) {
-  .fig { aspect-ratio: 4 / 3; }
-  .fig[data-fig="paywall"] { aspect-ratio: 16 / 10; }
-}
+.fig canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; }

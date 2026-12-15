@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sound</title><base href="../">
+<link rel="stylesheet" href="css/base.css"><link rel="stylesheet" href="css/machine.css"><link rel="stylesheet" href="css/sound.css">
+</head>
+<body><div style="height:120px"></div>
+<section class="sound sec" id="sound">
+  <header class="sec-head"><h2>Sound</h2></header>
+  <div class="sound-body" id="sound-body"></div>
+</section>
+<div style="height:200px"></div>
+<script type="module">
+  import init from './js/sound.js';
+  import { beat } from './js/beat.js';
+  window.beat = beat; init(document.getElementById('sound-body'));
+  new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && e.target.classList.add('seen'))).observe(document.body);
+  setTimeout(() => document.querySelectorAll('[data-rise]').forEach((n) => n.classList.add('seen')), 100);
+</script></body></html>

@@ -1,0 +1,51 @@
+/* Writing: the newsletter, previewed. Covers lie on the paper like prints. */
+.essays { --cols: 3; --frame: clamp(200px, 30vh, 300px); }
+.essays .posts { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: clamp(36px, 6vh, 64px) clamp(24px, 3.4vw, 56px); margin: 0; padding: 0; list-style: none; }
+.essays .posts > li { min-width: 0; }
+
+.essays .post { display: flex; flex-direction: column; align-items: flex-start; height: 100%; color: var(--ink); text-decoration: none; }
+
+/* The frame is only a space of fixed height; the print keeps its own shape inside it and sits on the bottom edge. */
+.essays .cover { display: flex; align-items: flex-end; justify-content: flex-start; width: 100%; height: var(--frame); margin-bottom: 20px; }
+.essays .print { display: block; max-width: 100%; overflow: hidden; flex: none; transform-origin: 30% 100%;
+  rotate: calc(var(--tilt, 0deg) + var(--lean, 0deg)); transition: rotate .5s cubic-bezier(.2,.7,.2,1), translate .5s cubic-bezier(.2,.7,.2,1), scale .5s cubic-bezier(.2,.7,.2,1); will-change: rotate, translate; }
+.essays .print img { display: block; height: var(--frame); width: auto; max-width: none; object-fit: cover; outline: 1px solid color-mix(in srgb, var(--ink) 16%, transparent); outline-offset: -1px;
+  filter: saturate(.88) contrast(.97); transition: filter .4s; }
+.essays .post:hover .print, .essays .post:focus-visible .print { rotate: var(--lean, 0deg); translate: 0 -8px; scale: 1.025; }
+.essays .post:hover .print img, .essays .post:focus-visible .print img { filter: none; }
+
+/* No picture: a blank sheet with the issue number, so the row still holds. */
+.essays .print.blank { display: grid; place-items: end start; height: 100%; aspect-ratio: 4 / 5; padding: 12px 14px; border: 1px solid var(--ink); background: var(--surface); }
+.essays .print.blank span { font: 500 clamp(40px, 5vw, 72px)/0.9 var(--display); font-stretch: 84%; letter-spacing: -0.03em; }
+
+.essays .meta { color: var(--soft); margin-bottom: 9px; }
+.essays .title { font: 500 clamp(24px, 2.3vw, 34px)/1.04 var(--display); font-stretch: 84%; letter-spacing: -0.03em; text-wrap: balance; max-width: 16em;
+  text-decoration: underline; text-decoration-color: transparent; text-decoration-thickness: 1.5px; text-underline-offset: 0.16em; transition: text-decoration-color .2s; }
+.essays .post:hover .title, .essays .post:focus-visible .title { text-decoration-color: currentColor; }
+.essays .sub { margin-top: 8px; font-weight: 500; max-width: 30em; }
+.essays .excerpt { margin-top: 8px; color: var(--soft); font-size: 15px; line-height: 1.5; max-width: 34em;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
+.essays .read { margin-top: auto; padding-top: 16px; font: 500 15px/1 var(--sans); }
+.essays .read span { display: inline-block; transition: translate .25s; }
+.essays .post:hover .read span, .essays .post:focus-visible .read span { translate: 3px -3px; }
+
+.essays .subscribe { margin-top: clamp(32px, 6vh, 60px); padding-top: 14px; border-top: 1px solid color-mix(in srgb, var(--ink) 18%, transparent); color: var(--soft); font-size: 15px; }
+.essays .subscribe a { color: var(--ink); font-weight: 500; white-space: nowrap; }
+
+/* More than one row: later rows are a size down, so the newest read first. */
+.essays[data-count="5"], .essays[data-count="6"], .essays[data-count="7"], .essays[data-count="8"], .essays[data-count="9"] { --frame: clamp(160px, 24vh, 240px); }
+
+@media (max-width: 1000px) {
+  .essays { --cols: 2 !important; }
+}
+@media (max-width: 620px) {
+  .essays { --cols: 1 !important; --frame: auto; }
+  .essays .cover { height: auto; }
+  .essays .print img { height: 62vw; max-width: 100%; }
+  .essays .print.blank { height: 44vw; }
+  .essays .excerpt { -webkit-line-clamp: 4; line-clamp: 4; }
+  .essays .read { padding-top: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .essays .print, .essays .read span { transition: none; }
+}

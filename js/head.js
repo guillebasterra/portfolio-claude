@@ -4,14 +4,14 @@
 import { INK, fitCanvas, loopWhileVisible, onceVisible, loadJSON, el, reducedMotion, clamp, lerp, smooth } from './util.js';
 
 const SCREEN_ANGLE = 15 * Math.PI / 180;   // dot screen angle
-const BASE_YAW = -0.62, BASE_PITCH = 0.06; // a quiet three-quarter view
-const SPAN = 64;                           // model units across the canvas width
+const BASE_YAW = -0.5, BASE_PITCH = 0.08;  // a relaxed three-quarter view, looking slightly down
+const ROLL = -0.075;                       // head tipped a little to one side
+const SPAN = 74;                           // model units across the canvas width
 const BPU = 2.4;                           // buffer cells per model unit
 
 export default async function init(root) {
   const canvas = el('canvas', { class: 'head-canvas' });
-  const cap = el('p', { class: 'cap head-cap', text: 'fig. — 8,082 points carved from six photographs. drag to turn.' });
-  root.append(canvas, cap);
+  root.append(canvas);
   const ctx = canvas.getContext('2d');
 
   const data = await loadJSON('assets/data/bricks.json');
@@ -25,8 +25,12 @@ export default async function init(root) {
   for (let i = 0; i < N; i++) {
     pos[i * 3] -= cx; pos[i * 3 + 1] -= cy; pos[i * 3 + 2] -= cz;
     const l = (0.299 * data.col[i * 3] + 0.587 * data.col[i * 3 + 1] + 0.114 * data.col[i * 3 + 2]) / 255;
-    tone[i] = clamp((l - 0.07) / 0.52);    // stretch: hair near 0.1, skin near 1
+    tone[i] = 0.24 + 0.76 * Math.pow(clamp((l - 0.07) / 0.52), 0.8);  // lifted: hair is a mid grey, skin nearly bare paper
   }
+  // the neck and shoulders dissolve instead of ending in a cut
+  const yLo = lo[1] - cy, fade = new Float32Array(N);
+  for (let i = 0; i < N; i++) fade[i] = smooth(yLo + 1.5, yLo + 13, pos[i * 3 + 1]);
+  const cr = Math.cos(ROLL), sr = Math.sin(ROLL);
 
   // Tone buffer (darkness 0..1) and depth buffer.
   const BW = Math.round(SPAN * BPU), BH = Math.round(BW * 1.25);
@@ -42,15 +46,17 @@ export default async function init(root) {
       const j = i * 3;
       let x = pos[j], y = pos[j + 1], z = pos[j + 2];
       let X = x * cyw + z * syw, Z = -x * syw + z * cyw;
-      const Y = y * cp - Z * sp; Z = y * sp + Z * cp;
+      let Y = y * cp - Z * sp; Z = y * sp + Z * cp;
+      { const X2 = X * cr - Y * sr; Y = X * sr + Y * cr; X = X2; }
       x = nrm[j]; y = nrm[j + 1]; z = nrm[j + 2];
       let NX = x * cyw + z * syw, NZ = -x * syw + z * cyw;
       const NY = y * cp - NZ * sp; NZ = y * sp + NZ * cp;
       if (NZ < -0.25) continue;
       const lit = clamp(NX * lx + NY * ly + NZ * lz, 0, 1);
       const rim = 1 - clamp(NZ * 2.2);                       // edges darken, as a drawn contour would
-      let d = 1 - tone[i] * (0.64 + 0.50 * lit);
-      d = clamp(d + rim * 0.12, 0.08, 0.84);
+      let d = 1 - tone[i] * (0.74 + 0.36 * lit);
+      d = clamp(d * 1.08 + rim * 0.05, 0.05, 0.42) * fade[i];
+      if (d < 0.012) continue;
       const bx = Math.round(ox + X * BPU), by = Math.round(oy - Y * BPU);
       for (let v = -1; v <= 1; v++) {
         const yy = by + v; if (yy < 0 || yy >= BH) continue;
@@ -111,7 +117,7 @@ export default async function init(root) {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
     ctx.fillStyle = INK;
-    const P = clamp(w / 74, 4.6, 6.6);           // dot pitch, CSS px
+    const P = clamp(w / 96, 3.7, 5.2);           // dot pitch, CSS px
     const s = BW / w;                            // canvas px -> buffer cells
     const R = Math.hypot(w, h) / 2, n = Math.ceil(R / P) + 1;
     const hx = w / 2, hy = h / 2;
@@ -126,7 +132,7 @@ export default async function init(root) {
         d *= smooth(0, 0.22, reveal * 1.3 - (y / h) * 0.9 - jit * 0.18);
         if (d < 0.02) continue;
       }
-      let r = P * 0.70 * Math.sqrt(d);
+      let r = P * 0.62 * Math.sqrt(d);
       const dm = Math.hypot(x - mx, y - my);
       if (dm < 80) r *= 1 - 0.38 * (1 - dm / 80) ** 2;   // the screen thins a little under the pointer
       if (r < 0.28) continue;

@@ -6,7 +6,16 @@ import { PAPER, INK, SOFT, MUTED, RED, rng, noise1, fitCanvas, loopWhileVisible,
 import { beat } from './beat.js';
 
 const FONT = "11px 'Departure Mono', ui-monospace, Menlo, monospace";
+const BIG = "22px 'Departure Mono', ui-monospace, Menlo, monospace";
 const TAU = Math.PI * 2;
+
+// The page's accent colour, taken from the landscape; re-read now and then.
+let accentAt = -1e9, accentVal = '#5E7F4E';
+function accent() {
+  const now = performance.now();
+  if (now - accentAt > 1500) { accentAt = now; accentVal = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#5E7F4E'; }
+  return accentVal;
+}
 
 export default function init(root) {
   const mounts = { paywall, crowd, taste };
@@ -73,18 +82,18 @@ function paywall(node) {
   const state = { agents: [], total: 0, reads: 0, receipts: [], coins: [], next: 0.4, gate: 0, price: 0.004, shown: 0.004, note: '', article: null, id: 0, busy: null };
 
   const newArticle = () => {
-    const lines = 6 + Math.floor(r() * 4);
+    const lines = 5 + Math.floor(r() * 2);
     return Array.from({ length: lines }, (_, i) => (i === lines - 1 ? r.range(0.25, 0.6) : r.range(0.78, 1)) * (i === 0 ? 0.62 : 1));
   };
   state.article = newArticle();
 
   stage(node, ({ w, h }) => {
     const small = w < 460;
-    const y0 = Math.round(h * (small ? 0.6 : 0.6));        // the line agents walk along
+    const y0 = Math.round(h * 0.7);        // the line agents walk along
     const gx = Math.round(w * 0.36);                          // the gate
-    const ax = Math.round(w * 0.53), aw = Math.round(w * (small ? 0.36 : 0.3)); // the article
-    const u = clamp(w / 520, 0.85, 1.45);                     // everything drawn scales with the figure
-    const lh = Math.round(7 * u), pad = Math.round(w * 0.045);
+    const ax = Math.round(w * 0.56), aw = Math.round(w * 0.33); // the article
+    const u = clamp(w / 330, 1, 1.9);                     // everything drawn scales with the figure
+    const lh = Math.round(6.5 * u), pad = Math.round(w * 0.05);
     const speed = Math.max(46, w * 0.11);
     const slot = (k) => gx - (15 + k * 13) * u;
 
@@ -93,8 +102,8 @@ function paywall(node) {
       // arrivals
       s.next -= dt;
       const queued = s.agents.filter((a) => a.st === 'walk' || a.st === 'wait').length;
-      if (s.next <= 0 && queued < 5) {
-        s.agents.push({ id: s.id++, x: pad, y: 0, st: 'walk', k: 0, a: 1, tt: 0, name: hex(r), price: [0.002, 0.003, 0.004, 0.004, 0.005, 0.006, 0.008][Math.floor(r() * 7)], cap: r() < 0.13, wob: r() * 10 });
+      if (s.next <= 0 && queued < 4) {
+        s.agents.push({ id: s.id++, x: pad, y: 0, st: 'walk', k: 0, a: 1, tt: 0, name: hex(r), price: [0.002, 0.003, 0.004, 0.004, 0.005, 0.006, 0.008][Math.floor(r() * 7)], cap: false, wob: r() * 10 });
         s.next = r.range(1.3, 3.6);
       }
       // queue order
@@ -109,7 +118,7 @@ function paywall(node) {
         if (a.st === 'pay') {
           s.shown = s.price * smooth(0, 0.55, a.tt);
           if (a.tt > 0.75) {
-            if (a.cap) { a.st = 'back'; a.tt = 0; s.note = 'over cap'; s.receipts.push({ text: `${a.name} · declined · over spend cap`, born: t, no: true }); }
+            if (a.cap) { a.st = 'back'; a.tt = 0; }
             else { a.st = 'open'; a.tt = 0; s.coins.push({ x: gx, y: y0 - 34 * u, tt: 0, v: s.price }); }
           }
         } else if (a.st === 'open') {
@@ -124,7 +133,6 @@ function paywall(node) {
           a.x = ax + aw * a.p;
           if (a.p >= 1) {
             a.st = 'leave'; a.tt = 0; s.reads++;
-            s.receipts.push({ text: `${a.name} · 1 read · ${money(a.price, 3)} · signed`, born: t });
           }
         } else if (a.st === 'leave') {
           a.x += speed * dt; a.a = clamp(1 - (a.x - ax - aw) / (w * 0.1));
@@ -140,12 +148,11 @@ function paywall(node) {
       for (const c of s.coins) { c.tt += dt; if (c.tt >= 0.7 && !c.done) { c.done = true; s.total += c.v; s.bump = 1; } }
       s.coins = s.coins.filter((c) => c.tt < 0.7);
       s.bump = Math.max(0, (s.bump || 0) - dt * 3);
-      if (s.receipts.length > 3) s.receipts.splice(0, s.receipts.length - 3);
     }
 
     function draw(ctx, t) {
       const s = state;
-      ctx.lineWidth = 1;
+      ctx.lineWidth = 1.5;
       // ground
       ctx.strokeStyle = INK; ctx.globalAlpha = 0.9;
       const gy = Math.round(y0 + 8 * u) + 0.5;
@@ -156,39 +163,36 @@ function paywall(node) {
       const lift = 21 * u * smooth(0, 1, s.gate), gt = Math.round(y0 - 26 * u) + 0.5;
       ctx.strokeStyle = INK;
       ruled(ctx, gx - 4 * u, gt, gx + 4 * u, gt, n, 0.2);
-      ctx.lineWidth = 1.5;
+      ctx.lineWidth = 2.5;
       ruled(ctx, gx, gt - lift * 0.15, gx, gy - lift, n, 0.3);
-      ctx.lineWidth = 1;
+      ctx.lineWidth = 1.5;
 
       // the price, above the gate
       const paying = s.busy && s.busy.st === 'pay';
       ctx.textAlign = 'center';
       ctx.fillStyle = paying || s.gate > 0 ? INK : SOFT;
-      ctx.fillText(money(paying ? s.shown : s.price, 3), gx, gt - 11);
-      ctx.fillStyle = s.note ? INK : MUTED;
-      ctx.fillText(s.note || 'per read', gx, gt - 24);
+      ctx.fillText(money(paying ? s.shown : s.price, 3), gx, gt - 9);
 
       // the article: typed lines, inked as they are read
       const lines = s.article, top = Math.round(y0 - 12 * u - lines.length * lh);
       const p = s.reading ? s.reading.p ?? 1 : 0;
       for (let i = 0; i < lines.length; i++) {
         const y = top + i * lh + 0.5, x2 = ax + aw * lines[i];
-        ctx.strokeStyle = MUTED; ruled(ctx, ax, y, x2, y, n, 0.25);
+        ctx.lineWidth = 1.5; ctx.strokeStyle = MUTED; ruled(ctx, ax, y, x2, y, n, 0.25);
         const f = clamp(p * lines.length - i);
-        if (f > 0) { ctx.strokeStyle = INK; ctx.lineWidth = i === 0 ? 2 : 1.25; ruled(ctx, ax, y, lerp(ax, x2, f), y, n, 0.25); ctx.lineWidth = 1; }
+        if (f > 0) { ctx.strokeStyle = i === 0 ? INK : accent(); ctx.lineWidth = i === 0 ? 3 : 2; ruled(ctx, ax, y, lerp(ax, x2, f), y, n, 0.25); }
+        ctx.lineWidth = 1.5;
       }
 
       // paid to the writer
       ctx.textAlign = 'right';
-      const tx = w - pad, ty = Math.max(12, top - 14);
-      const sum = money(s.total, 3) + (small ? '' : ` · ${s.reads} ${s.reads === 1 ? 'read' : 'reads'}`);
-      ctx.fillStyle = INK; ctx.fillText(sum, tx, ty - s.bump * 2);
-      ctx.fillStyle = MUTED; ctx.fillText('to the writer  ', tx - ctx.measureText(sum).width, ty);
+      const tx = w - pad, ty = Math.max(24, top - 16);
+      ctx.font = BIG; ctx.fillStyle = INK; ctx.fillText(money(s.total, 3), tx, ty - s.bump * 3); ctx.font = FONT;
 
       // coins in flight
       for (const c of s.coins) {
-        const f = smooth(0, 1, c.tt / 0.7), cx = lerp(c.x, tx - 22, f), cy = lerp(c.y, ty - 4, f) - Math.sin(f * Math.PI) * h * 0.1;
-        ctx.fillStyle = RED; ctx.beginPath(); ctx.arc(cx, cy, 2.2 * u, 0, TAU); ctx.fill();
+        const f = smooth(0, 1, c.tt / 0.7), cx = lerp(c.x, tx - 40, f), cy = lerp(c.y, ty - 8, f) - Math.sin(f * Math.PI) * h * 0.12;
+        ctx.fillStyle = RED; ctx.beginPath(); ctx.arc(cx, cy, 3 * u, 0, TAU); ctx.fill();
       }
 
       // agents
@@ -196,25 +200,14 @@ function paywall(node) {
         const bob = a.st === 'walk' || a.st === 'cross' || a.st === 'leave' || a.st === 'back' ? Math.abs(Math.sin(a.x * 0.32 / u + a.wob)) * 1.6 * u : 0;
         const x = a.x, y = y0 + a.y - bob;
         ctx.globalAlpha = a.a * smooth(pad, pad + 14, a.x + (a.st === 'back' ? 99 : 0));
-        ctx.strokeStyle = INK; ctx.fillStyle = a.st === 'read' ? INK : PAPER; ctx.lineWidth = 1.25;
-        ctx.beginPath(); ctx.arc(x, y, 3.6 * u, 0, TAU); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = INK; ctx.fillStyle = a.st === 'read' ? INK : PAPER; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(x, y, 4 * u, 0, TAU); ctx.fill(); ctx.stroke();
         // a short stalk, so it reads as a thing with a front
-        ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, y + 4 * u); ctx.lineTo(x, gy + a.y); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(x, y + 4 * u); ctx.lineTo(x, gy + a.y); ctx.stroke();
         if (a.st === 'read') { ctx.strokeStyle = INK; ctx.beginPath(); ctx.moveTo(x, y - 5 * u); ctx.lineTo(x, top - 3); ctx.setLineDash([1, 3]); ctx.stroke(); ctx.setLineDash([]); }
         ctx.globalAlpha = 1;
       }
 
-      // receipts, typed out, newest last
-      ctx.textAlign = 'left';
-      const ry = Math.round(y0 + (small ? 32 : 44 * u)), max = Math.floor((w - pad * 2) / 6.7);
-      s.receipts.forEach((rc, i) => {
-        const age = t - rc.born, newest = i === s.receipts.length - 1;
-        let text = rc.text.length > max ? rc.text.replace(' · signed', '').replace(' · over spend cap', '') : rc.text;
-        if (!reducedMotion) text = text.slice(0, Math.floor(age * 46));
-        ctx.fillStyle = newest ? INK : MUTED;
-        ctx.fillText(text, pad, ry + i * 14);
-        if (newest && !reducedMotion && age * 46 < rc.text.length + 14 && Math.floor(t * 5) % 2) ctx.fillRect(pad + ctx.measureText(text).width + 2, ry + i * 14 - 8, 5, 9);
-      });
     }
     return { step, draw };
   }, 14);
@@ -252,8 +245,8 @@ function crowd(node) {
 
   stage(node, ({ w, h }) => {
     const small = w < 460;
-    const top = h * 0.34, bot = h * 0.85, cx = w / 2;
-    const place = (u, d) => [cx + (u - 0.5) * w * lerp(0.6, 0.9, d), lerp(top, bot, d), lerp(0.72, 1.12, d) * clamp(w / 560, 0.74, 1.5)];
+    const top = h * 0.3, bot = h * 0.95, cx = w / 2;
+    const place = (u, d) => [cx + (u - 0.5) * w * lerp(0.66, 0.93, d), lerp(top, bot, d), lerp(0.78, 1.18, d) * clamp(w / 400, 0.86, 1.7)];
 
     function step(t, dt) {
       const on = beat.playing;
@@ -310,9 +303,9 @@ function crowd(node) {
 
     function draw(ctx, t) {
       const bt = beat.time();
-      const bx = cx, by = h * 0.17, bs = clamp(w / 560, 0.8, 1.5);
+      const bx = cx, by = h * 0.16, bs = clamp(w / 420, 0.8, 1.6);
       // the booth: a table, two decks, somebody behind it
-      ctx.lineWidth = 1; ctx.strokeStyle = INK; ctx.fillStyle = PAPER;
+      ctx.lineWidth = 1.4; ctx.strokeStyle = INK; ctx.fillStyle = PAPER;
       const bw = 44 * bs;
       ctx.beginPath(); ctx.moveTo(bx - bw, by); ctx.lineTo(bx + bw, by); ctx.moveTo(bx - bw + 3, by); ctx.lineTo(bx - bw + 3, by + 9 * bs); ctx.moveTo(bx + bw - 3, by); ctx.lineTo(bx + bw - 3, by + 9 * bs); ctx.stroke();
       for (const sd of [-1, 1]) {
@@ -329,22 +322,11 @@ function crowd(node) {
       for (const p of order) {
         ctx.strokeStyle = p.red ? RED : INK; ctx.fillStyle = p.red ? RED : PAPER;
         ctx.globalAlpha = p.red ? 1 : lerp(0.62, 1, p.d);
-        ctx.lineWidth = lerp(0.85, 1.15, p.d);
+        ctx.lineWidth = lerp(1, 1.4, p.d);
         person(ctx, p, bt);
       }
       ctx.globalAlpha = 1;
 
-      // notes
-      const pad = Math.round(w * 0.045), ny = h - 8;
-      ctx.textAlign = 'left'; ctx.fillStyle = SOFT;
-      ctx.fillText(`n=100 · ${Math.round(beat.bpm)} bpm`, pad, ny);
-      // sixteen steps; the one we are on is filled
-      const cell = small ? 5 : 6, x0 = w - pad - cell * 16 - 9;
-      for (let i = 0; i < 16; i++) {
-        const x = x0 + i * cell + Math.floor(i / 4) * 3, onNow = i === stepNow && !reducedMotion, hit = beat.pattern.kick[i];
-        ctx.fillStyle = onNow ? INK : hit ? SOFT : MUTED;
-        if (onNow) ctx.fillRect(x, ny - 8, cell - 2, 8); else ctx.fillRect(x, ny - (hit ? 4 : 2), cell - 2, hit ? 4 : 2);
-      }
     }
     return { step, draw };
   }, 2);
@@ -363,9 +345,9 @@ function taste(node) {
 
     api = stage(node, ({ w, h }) => {
       const small = w < 460;
-      const pad = Math.round(w * 0.045), L = pad + (small ? 10 : 16), R = w - pad - 20, T = 22, B = h - 34;
-      const cell = clamp(Math.min((R - L) / 150, (B - T) / 82), 2.2, 4.2);
-      const big = small ? 104 : 132;
+      const pad = Math.round(w * 0.06), L = pad + 12, R = w - pad - 12, T = 26, B = h - 26;
+      const cell = clamp(Math.min((R - L) / 104, (B - T) / 60), 2.6, 5.2);
+      const big = clamp(h * 0.62, 110, 190);
       const pos = (it, t) => {
         const dx = reducedMotion ? 0 : n(t * 0.11 + it.ph) * 3.2, dy = reducedMotion ? 0 : n(t * 0.09 + it.ph + 40) * 3.2;
         return [lerp(L, R, (it.x + 1) / 2) + dx, lerp(T, B, (it.y + 1) / 2) + dy];
@@ -396,26 +378,6 @@ function taste(node) {
 
       function draw(ctx, t) {
         const P = items.map((it) => pos(it, t));
-        // axes: two ruled lines with ticks, the way a plotted figure has them
-        ctx.strokeStyle = MUTED; ctx.lineWidth = 1;
-        const ay = h - 20.5, axl = pad + 0.5;
-        ruled(ctx, axl, ay, w - pad, ay, n, 0.3); ruled(ctx, axl, 10, axl, ay, n, 0.3);
-        ctx.beginPath();
-        for (let i = 1; i <= 8; i++) { const x = lerp(axl, w - pad, i / 8); ctx.moveTo(x, ay); ctx.lineTo(x, ay + 3); }
-        for (let i = 1; i <= 5; i++) { const y = lerp(ay, 10, i / 5); ctx.moveTo(axl, y); ctx.lineTo(axl - 3, y); }
-        ctx.stroke();
-        ctx.fillStyle = MUTED; ctx.textAlign = 'left'; ctx.fillText('pc 1', axl + 6, h - 6);
-        ctx.textAlign = 'right'; ctx.fillText(small ? `n=${items.length}` : `n=${items.length} · ● drawn  ■ shot`, w - pad, h - 6);
-
-        // hairlines between each picture and the one most like it
-        ctx.strokeStyle = MUTED; ctx.beginPath();
-        for (const [a, b] of map.links) {
-          const [x1, y1] = P[a], [x2, y2] = P[b], d = Math.hypot(x2 - x1, y2 - y1), g = cell * 5.6;
-          if (d < g * 2 || d > (R - L) * 0.3) continue;
-          ctx.moveTo(x1 + (x2 - x1) * g / d, y1 + (y2 - y1) * g / d); ctx.lineTo(x2 - (x2 - x1) * g / d, y2 - (y2 - y1) * g / d);
-        }
-        ctx.stroke();
-
         let top = null;
         items.forEach((it, i) => { if (it.t > 0) top = it; raster(ctx, it, P[i][0], P[i][1], it.t > 0 ? 1 - it.t * 0.75 : 1); });
 
@@ -425,20 +387,16 @@ function taste(node) {
           const [px, py] = P[it.i], f = smooth(0, 1, it.t);
           const ar = it.w / it.h, bw = ar >= 1 ? big : big * ar, bh = ar >= 1 ? big / ar : big;
           const sw = lerp(it.cw * cell, bw, f), sh = lerp(it.ch * cell, bh, f);
-          const cw2 = Math.max(bw, 150), caps = wrap(ctx, it.caption, cw2).slice(0, 4), capH = caps.length * 13 + 8;
+          const cw2 = 0, capH = 0;
           const x = clamp(px - sw / 2, 2, w - Math.max(sw, cw2 * f) - 2), y = clamp(py - sh / 2, 2, h - sh - capH * f - 2);
           const res = Math.round(lerp(it.cw, it.img.naturalWidth, Math.pow(f, 3)));
           tmp.width = Math.max(2, Math.min(res, it.img.naturalWidth)); tmp.height = Math.max(2, Math.round(tmp.width / ar));
           tctx.drawImage(it.img, 0, 0, tmp.width, tmp.height);
-          ctx.fillStyle = PAPER; ctx.fillRect(x - 4, y - 4, Math.max(sw, cw2 * smooth(0.5, 1, f)) + 8, sh + 8 + capH * f);
+          ctx.fillStyle = PAPER; ctx.fillRect(x - 4, y - 4, sw + 8, sh + 8);
           ctx.imageSmoothingEnabled = f >= 1; ctx.globalAlpha = clamp(f * 2.5);
           ctx.drawImage(tmp, x, y, sw, sh);
           ctx.imageSmoothingEnabled = true; ctx.globalAlpha = 1;
-          if (f > 0.6) {
-            ctx.globalAlpha = smooth(0.6, 1, f); ctx.fillStyle = SOFT; ctx.textAlign = 'left';
-            caps.forEach((ln, k) => ctx.fillText(ln, x, y + sh + 14 + k * 13));
-            ctx.globalAlpha = 1;
-          }
+          if (f > 0.5) { ctx.globalAlpha = smooth(0.5, 1, f); ctx.strokeStyle = accent(); ctx.lineWidth = 2; ctx.strokeRect(x - 4, y - 4, sw + 8, sh + 8); ctx.globalAlpha = 1; }
         }
       }
 
@@ -453,18 +411,7 @@ function taste(node) {
       const c = api?.canvas || node.querySelector('canvas');
       c.onpointermove = (ev) => { if (ev.pointerType !== 'touch') set(pick(ev)); lastTouch = now; };
       c.onpointerleave = (ev) => { if (ev.pointerType !== 'touch') set(null); };
-      c.onpointerdown = (ev) => { if (ev.pointerType === 'touch') { const it = pick(ev); set(it === hover ? null : it); } };
-      return { step, draw };
+            return { step, draw };
     }, 1);
   }).catch((e) => console.error('[fig taste]', e));
-}
-
-function wrap(ctx, text, width) {
-  const out = []; let line = '';
-  for (const word of text.split(' ')) {
-    const next = line ? line + ' ' + word : word;
-    if (ctx.measureText(next).width > width && line) { out.push(line); line = word; } else line = next;
-  }
-  if (line) out.push(line);
-  return out;
 }

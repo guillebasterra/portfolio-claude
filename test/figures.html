@@ -9,17 +9,20 @@
 <link rel="stylesheet" href="css/figures.css">
 <style>
   #work { padding: 40px var(--m); }
-  .proj { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 48px; align-items: center; margin-bottom: 120px; max-width: 1240px; }
-  .proj h3 { font: 400 34px/1.1 var(--display); margin: 8px 0 12px; }
-  @media (max-width: 720px) { .proj { grid-template-columns: 1fr; gap: 20px; margin-bottom: 64px; } }
+  .made { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; max-width: 1360px; }
+  .proj { display: block; text-decoration: none; }
+  .proj h4 { font: 500 24px/1.1 var(--display); margin: 12px 0 6px; }
+  @media (max-width: 720px) { .made { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
 <section id="work">
   <p class="cap"><button id="play" style="text-decoration: underline">toggle beat.playing</button></p>
-  <article class="proj"><div class="fig" data-fig="paywall"></div><div><p class="cap">fig. 1 — 2026</p><h3>A paywall for AI agents</h3><p>Sells articles to AI agents, one paid read at a time.</p></div></article>
-  <article class="proj"><div class="fig" data-fig="crowd"></div><div><p class="cap">fig. 2 — 2026</p><h3>Agent Crowd</h3><p>One hundred simulated agents that dance to a live DJ set.</p></div></article>
-  <article class="proj"><div class="fig" data-fig="taste"></div><div><p class="cap">fig. 3 — 2026</p><h3>Taste profile</h3><p>The images I save, embedded and clustered.</p></div></article>
+  <div class="made">
+  <a class="proj" href="#clicked-paywall"><div class="fig" data-fig="paywall"></div><h4>A paywall for AI agents ↗</h4><p>Agents pay a fraction of a cent to read an article, and the writer gets paid.</p></a>
+  <a class="proj" href="#clicked-crowd"><div class="fig" data-fig="crowd"></div><h4>Agent Crowd ↗</h4><p>One hundred simulated agents dancing to a live DJ set.</p></a>
+  <a class="proj" href="#clicked-taste"><div class="fig" data-fig="taste"></div><h4>Taste profile ↗</h4><p>The images I save, embedded into a profile any agent can query.</p></a>
+  </div>
 </section>
 <script type="module">
   import init from './js/figures.js';
