@@ -3,7 +3,6 @@
 const parts = [
   ['hand', () => import('./hand.js'), () => document],
   ['hero', () => import('./hero.js'), () => document.getElementById('hero')],
-  ['head', () => import('./head.js'), () => document.getElementById('head')],
   ['figures', () => import('./figures.js'), () => document.getElementById('work')],
   ['essays', () => import('./essays.js'), () => document.getElementById('essays')],
   ['sheets', () => import('./sheets.js'), () => document],

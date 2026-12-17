@@ -1,21 +1,18 @@
-// Three small figures for the work section, drawn in ink while you watch.
-//   paywall: agents queue at a gate, pay a fraction of a cent, read, get a receipt
-//   crowd:   one hundred figures dancing to the page's clock
-//   taste:   my own pictures, placed by how alike they look (tools/tastemap.py)
-import { PAPER, INK, SOFT, MUTED, RED, rng, noise1, fitCanvas, loopWhileVisible, loadJSON, reducedMotion, clamp, lerp, smooth } from './util.js';
+// Three instrument panels for the project cards. Each one replays what the
+// real system does, with the names the code uses.
+//   paywall: the x402 trace of one paid read (402 challenge, USDC payment, signed receipt)
+//   crowd:   telemetry for 100 agents on a dance floor: audio in, five rings, actions out
+//   taste:   the embedding space of my pictures answering an MCP query (tools/tastemap.py)
+// Everything is drawn in a 420 x 262 space and scaled to the card.
+import { rng, fitCanvas, loopWhileVisible, loadJSON, reducedMotion, clamp, lerp, smooth } from './util.js';
 import { beat } from './beat.js';
 
-const FONT = "11px 'Departure Mono', ui-monospace, Menlo, monospace";
+const BG = '#141311', FG = '#E9E4D8', DIM = '#8D887D', FAINT = '#4B4842', RULE = 'rgba(233,228,216,0.13)', SIG = '#F2A93B';
+const LABEL = "11px 'Departure Mono', ui-monospace, Menlo, monospace";
 const BIG = "22px 'Departure Mono', ui-monospace, Menlo, monospace";
-const TAU = Math.PI * 2;
-
-// The page's accent colour, taken from the landscape; re-read now and then.
-let accentAt = -1e9, accentVal = '#5E7F4E';
-function accent() {
-  const now = performance.now();
-  if (now - accentAt > 1500) { accentAt = now; accentVal = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#5E7F4E'; }
-  return accentVal;
-}
+const CODE = "10px ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace";
+const VW = 420, VH = 262;
+const ease = (t) => 1 - Math.pow(1 - clamp(t), 3);
 
 export default function init(root) {
   const mounts = { paywall, crowd, taste };
@@ -25,393 +22,281 @@ export default function init(root) {
     node.dataset.mounted = '1';
     try { fn(node); } catch (e) { console.error('[fig ' + node.dataset.fig + ']', e); }
   });
-  (document.fonts?.load ? document.fonts.load(FONT).catch(() => {}) : Promise.resolve()).then(go);
+  (document.fonts?.load ? document.fonts.load(LABEL).catch(() => {}) : Promise.resolve()).then(go);
 }
 
-// ───────────────────────── shared ─────────────────────────
-
-// A canvas that fills the figure, a frame loop that only runs on screen, and a
-// still frame for people who asked for less motion. `make(size)` is called on
-// every resize and returns { step(t, dt), draw(ctx, t) }.
-function stage(node, make, warm = 6) {
-  const canvas = document.createElement('canvas');
+// A canvas that fills the figure and a loop that only runs on screen.
+// scene = { step(t, dt), draw(ctx, t) }, drawn in the 420 x 262 space.
+function stage(node, scene, warm = 8) {
+  const canvas = document.createElement('canvas'); canvas.setAttribute('aria-hidden', 'true');
   node.append(canvas);
   const ctx = canvas.getContext('2d');
-  let size = { w: 0, h: 0, dpr: 1 }, scene = null, t0 = 0;
-  const api = { canvas, get size() { return size; }, redraw };
-  function layout() {
-    const s = fitCanvas(canvas);
-    if (!s.w || !s.h) return false;
-    if (!scene || s.w !== size.w || s.h !== size.h) { size = s; scene = make(size, scene); if (reducedMotion) { for (let i = 0; i < warm * 30; i++) scene.step(i / 30, 1 / 30); t0 = warm; } }
-    size = s; return true;
-  }
+  let t0 = 0, warmed = false;
   function redraw(t = t0) {
-    if (!layout()) return;
-    ctx.setTransform(size.dpr, 0, 0, size.dpr, 0, 0);
-    ctx.clearRect(0, 0, size.w, size.h);
-    ctx.font = FONT; ctx.textBaseline = 'alphabetic'; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    const s = fitCanvas(canvas); if (!s.w || !s.h) return;
+    const k = s.w / VW;
+    ctx.setTransform(s.dpr * k, 0, 0, s.dpr * k, 0, 0);
+    ctx.fillStyle = BG; ctx.fillRect(0, 0, VW, s.h / k + 1);
+    ctx.textBaseline = 'alphabetic'; ctx.lineCap = 'butt'; ctx.lineJoin = 'miter'; ctx.lineWidth = 1; ctx.globalAlpha = 1;
     scene.draw(ctx, t);
   }
-  new ResizeObserver(() => { if (reducedMotion) redraw(); else layout(); }).observe(node);
-  if (reducedMotion) requestAnimationFrame(() => redraw());
-  else loopWhileVisible(node, (t, dt) => { if (!layout()) return; t0 = t; scene.step(t, dt); redraw(t); });
-  return api;
+  if (reducedMotion) {
+    const still = () => { if (!warmed) { warmed = true; for (let i = 0; i < warm * 30; i++) scene.step(i / 30, 1 / 30); t0 = warm; } redraw(); };
+    new ResizeObserver(still).observe(node); requestAnimationFrame(still);
+  } else loopWhileVisible(node, (t, dt) => { t0 = t; scene.step(t, dt); redraw(t); });
+  return { redraw };
 }
 
-// A straight line as a hand would rule it: very slightly off, the same each time.
-function ruled(ctx, x1, y1, x2, y2, n, amp = 0.5) {
-  const len = Math.hypot(x2 - x1, y2 - y1), k = Math.max(2, Math.ceil(len / 14));
-  const nx = -(y2 - y1) / (len || 1), ny = (x2 - x1) / (len || 1);
-  ctx.beginPath();
-  for (let i = 0; i <= k; i++) {
-    const f = i / k, o = i === 0 || i === k ? 0 : n(x1 * 0.37 + y1 * 0.61 + i * 0.9) * amp;
-    const x = lerp(x1, x2, f) + nx * o, y = lerp(y1, y2, f) + ny * o;
-    i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
-  }
-  ctx.stroke();
+// The strip every panel shares: a name on the left, a state on the right, a hairline under it.
+function chrome(ctx, left, right, live = true) {
+  ctx.font = LABEL; ctx.fillStyle = DIM; ctx.textAlign = 'left'; ctx.fillText(left, 12, 16);
+  ctx.textAlign = 'right'; ctx.fillStyle = DIM; ctx.fillText(right, VW - (live ? 24 : 12), 16);
+  if (live) { ctx.fillStyle = SIG; ctx.fillRect(VW - 18, 9, 6, 6); }
+  ctx.fillStyle = RULE; ctx.fillRect(0, 24, VW, 1);
+  ctx.textAlign = 'left';
 }
+const hair = (ctx, x, y, w, h) => { ctx.fillStyle = RULE; ctx.fillRect(x, y, w, h); };
 
-const money = (v, d = 4) => '$' + v.toFixed(d);
-const hex = (r, n = 4) => Array.from({ length: n }, () => '0123456789abcdef'[Math.floor(r() * 16)]).join('');
-
-// ───────────────────────── fig. 1: the paywall ─────────────────────────
-
+// ───────────────────────── paywall: one paid read, as the wire sees it ─────────────────────────
 function paywall(node) {
-  const r = rng(41), n = noise1(9);
-  // Things that outlive a resize.
-  const state = { agents: [], total: 0, reads: 0, receipts: [], coins: [], next: 0.4, gate: 0, price: 0.004, shown: 0.004, note: '', article: null, id: 0, busy: null };
-
-  const newArticle = () => {
-    const lines = 5 + Math.floor(r() * 2);
-    return Array.from({ length: lines }, (_, i) => (i === lines - 1 ? r.range(0.25, 0.6) : r.range(0.78, 1)) * (i === 0 ? 0.62 : 1));
-  };
-  state.article = newArticle();
-
-  stage(node, ({ w, h }) => {
-    const small = w < 460;
-    const y0 = Math.round(h * 0.7);        // the line agents walk along
-    const gx = Math.round(w * 0.36);                          // the gate
-    const ax = Math.round(w * 0.56), aw = Math.round(w * 0.33); // the article
-    const u = clamp(w / 330, 1, 1.9);                     // everything drawn scales with the figure
-    const lh = Math.round(6.5 * u), pad = Math.round(w * 0.05);
-    const speed = Math.max(46, w * 0.11);
-    const slot = (k) => gx - (15 + k * 13) * u;
-
-    function step(t, dt) {
-      const s = state;
-      // arrivals
-      s.next -= dt;
-      const queued = s.agents.filter((a) => a.st === 'walk' || a.st === 'wait').length;
-      if (s.next <= 0 && queued < 4) {
-        s.agents.push({ id: s.id++, x: pad, y: 0, st: 'walk', k: 0, a: 1, tt: 0, name: hex(r), price: [0.002, 0.003, 0.004, 0.004, 0.005, 0.006, 0.008][Math.floor(r() * 7)], cap: false, wob: r() * 10 });
-        s.next = r.range(1.3, 3.6);
+  // dir: '>' sent, '<' received, ' ' detail. at: which step of the read this line completes.
+  const SCRIPT = [
+    ['>', 'mcp  search_catalog("frost fans…")', 0],
+    ['<', '1 article · $0.02 · paid url', 1],
+    ['>', 'GET  /articles/why-halden-valley-…', 1],
+    ['<', '402  Payment Required', 1, 'sig'],
+    [' ', 'x402 v2 · exact · eip155:8453', 1],
+    [' ', 'USDC · amount 20000', 1],
+    ['>', 'sign EIP-3009 authorization', 2],
+    ['>', 'GET  …  + PAYMENT-SIGNATURE', 2],
+    ['<', 'verify ✓ settle ✓ tx 0x6ead…5851', 3],
+    ['<', '200  OK · text + ed25519 receipt', 4, 'ok'],
+  ];
+  const STEPS = ['quote', 'pay', 'settle', 'receipt'];
+  let line = 0, chars = 0, wait = 0.5, reads = 0, credited = 0, shownCredit = 0, step = 0, done = 0, flash = 0;
+  const scene = {
+    step(t, dt) {
+      shownCredit = lerp(shownCredit, credited, 1 - Math.exp(-dt * 7)); flash = Math.max(0, flash - dt * 1.6);
+      if (line >= SCRIPT.length) { done += dt; if (done > 2.6) { line = 0; chars = 0; step = 0; done = 0; wait = 0.5; } return; }
+      if (wait > 0) { wait -= dt; return; }
+      const [dir, text, at] = SCRIPT[line];
+      chars += dt * (dir === '>' ? 62 : 400);
+      if (chars >= text.length) {
+        step = at; line++; chars = 0;
+        if (at === 3) { reads++; credited += 20000; flash = 1; }
+        const next = SCRIPT[line];
+        wait = !next ? 0 : next[0] === '<' ? 0.42 : next[0] === ' ' ? 0.06 : 0.3;
       }
-      // queue order
-      const line = s.agents.filter((a) => a.st === 'walk' || a.st === 'wait').sort((a, b) => b.x - a.x);
-      line.forEach((a, k) => {
-        const tx = slot(k);
-        if (a.x < tx) { a.x = Math.min(tx, a.x + speed * dt); a.st = 'walk'; } else a.st = 'wait';
-        if (k === 0 && a.st === 'wait' && !s.busy) { a.st = 'pay'; a.tt = 0; s.busy = a; s.price = a.cap ? 0.012 : a.price; s.note = ''; }
+    },
+    draw(ctx, t) {
+      chrome(ctx, 'paywall · x402 trace', 'base mainnet');
+      // the log
+      ctx.font = CODE;
+      const x = 12, y0 = 46, lh = 16.5;
+      for (let i = 0; i <= Math.min(line, SCRIPT.length - 1); i++) {
+        const [dir, text, , tone] = SCRIPT[i];
+        const n = i < line ? text.length : Math.floor(chars);
+        if (i === line && wait > 0 && n === 0) { if (dir === '>' && Math.floor(t * 2.5) % 2) { ctx.fillStyle = FG; ctx.fillRect(x + 14, y0 + i * lh - 9, 6, 11); } continue; }
+        const y = y0 + i * lh;
+        ctx.fillStyle = dir === '>' ? DIM : FAINT; ctx.fillText(dir === '>' ? '→' : dir === '<' ? '←' : '', x, y);
+        const s = text.slice(0, n);
+        if (tone) {
+          const code = s.slice(0, 3), rest = s.slice(3);
+          ctx.fillStyle = tone === 'sig' ? SIG : FG; ctx.fillText(code, x + 14, y);
+          ctx.fillStyle = tone === 'sig' ? SIG : FG; ctx.fillText(rest, x + 14 + ctx.measureText(code).width, y);
+        } else { ctx.fillStyle = dir === '>' ? FG : dir === '<' ? '#C9C4B8' : DIM; ctx.fillText(s, x + 14, y); }
+        if (i === line && dir === '>' && n < text.length) { ctx.fillStyle = FG; ctx.fillRect(x + 15 + ctx.measureText(s).width, y - 9, 6, 11); }
+      }
+      // the read-outs
+      const rx = 304; hair(ctx, rx - 12, 25, 1, VH - 25);
+      ctx.font = LABEL; ctx.fillStyle = DIM; ctx.fillText('per read', rx, 44);
+      ctx.font = BIG; ctx.fillStyle = FG; ctx.fillText('$0.02', rx, 70);
+      hair(ctx, rx - 12, 84, VW - rx + 12, 1);
+      ctx.font = LABEL;
+      STEPS.forEach((s, i) => {
+        const y = 104 + i * 17, on = step > i, now = step === i && line < SCRIPT.length;
+        ctx.fillStyle = on ? SIG : now ? FG : FAINT; ctx.fillRect(rx, y - 8, 7, 7);
+        if (!on) { ctx.fillStyle = BG; ctx.fillRect(rx + 1, y - 7, 5, 5); if (now && Math.floor(t * 3) % 2) { ctx.fillStyle = FG; ctx.fillRect(rx + 2, y - 6, 3, 3); } }
+        ctx.fillStyle = on ? FG : now ? FG : DIM; ctx.fillText(s, rx + 14, y);
       });
-      for (const a of s.agents) {
-        a.tt += dt;
-        if (a.st === 'pay') {
-          s.shown = s.price * smooth(0, 0.55, a.tt);
-          if (a.tt > 0.75) {
-            if (a.cap) { a.st = 'back'; a.tt = 0; }
-            else { a.st = 'open'; a.tt = 0; s.coins.push({ x: gx, y: y0 - 34 * u, tt: 0, v: s.price }); }
-          }
-        } else if (a.st === 'open') {
-          s.gate = Math.min(1, s.gate + dt * 5);
-          if (a.tt > 0.3) { a.st = 'cross'; a.tt = 0; }
-        } else if (a.st === 'cross') {
-          a.x += speed * dt;
-          if (a.x > gx + 12 * u) s.gate = Math.max(0, s.gate - dt * 4);
-          if (a.x >= ax) { a.x = ax; a.st = 'read'; a.tt = 0; a.dur = r.range(1.7, 2.8); s.gate = 0; s.busy = null; s.reading = a; a.p = 0; }
-        } else if (a.st === 'read') {
-          a.p = clamp(a.tt / a.dur);
-          a.x = ax + aw * a.p;
-          if (a.p >= 1) {
-            a.st = 'leave'; a.tt = 0; s.reads++;
-          }
-        } else if (a.st === 'leave') {
-          a.x += speed * dt; a.a = clamp(1 - (a.x - ax - aw) / (w * 0.1));
-          if (a.a <= 0) { a.dead = true; if (s.reading === a) { s.reading = null; s.article = newArticle(); } }
-        } else if (a.st === 'back') {
-          a.y = -11 * u * smooth(0, 0.3, a.tt); a.x -= speed * 0.9 * dt * smooth(0.1, 0.4, a.tt); a.a = clamp(1 - (a.tt - 0.5) / 0.9);
-          if (a.tt > 0.5 && s.busy === a) s.busy = null;
-          if (a.a <= 0) a.dead = true;
-        }
-      }
-      s.agents = s.agents.filter((a) => !a.dead);
-      // the coin: the only red thing here
-      for (const c of s.coins) { c.tt += dt; if (c.tt >= 0.7 && !c.done) { c.done = true; s.total += c.v; s.bump = 1; } }
-      s.coins = s.coins.filter((c) => c.tt < 0.7);
-      s.bump = Math.max(0, (s.bump || 0) - dt * 3);
-    }
-
-    function draw(ctx, t) {
-      const s = state;
-      ctx.lineWidth = 1.5;
-      // ground
-      ctx.strokeStyle = INK; ctx.globalAlpha = 0.9;
-      const gy = Math.round(y0 + 8 * u) + 0.5;
-      ruled(ctx, pad, gy, w - pad, gy, n, 0.45);
-      ctx.globalAlpha = 1;
-
-      // the gate: two ticks and a bar that lifts
-      const lift = 21 * u * smooth(0, 1, s.gate), gt = Math.round(y0 - 26 * u) + 0.5;
-      ctx.strokeStyle = INK;
-      ruled(ctx, gx - 4 * u, gt, gx + 4 * u, gt, n, 0.2);
-      ctx.lineWidth = 2.5;
-      ruled(ctx, gx, gt - lift * 0.15, gx, gy - lift, n, 0.3);
-      ctx.lineWidth = 1.5;
-
-      // the price, above the gate
-      const paying = s.busy && s.busy.st === 'pay';
-      ctx.textAlign = 'center';
-      ctx.fillStyle = paying || s.gate > 0 ? INK : SOFT;
-      ctx.fillText(money(paying ? s.shown : s.price, 3), gx, gt - 9);
-
-      // the article: typed lines, inked as they are read
-      const lines = s.article, top = Math.round(y0 - 12 * u - lines.length * lh);
-      const p = s.reading ? s.reading.p ?? 1 : 0;
-      for (let i = 0; i < lines.length; i++) {
-        const y = top + i * lh + 0.5, x2 = ax + aw * lines[i];
-        ctx.lineWidth = 1.5; ctx.strokeStyle = MUTED; ruled(ctx, ax, y, x2, y, n, 0.25);
-        const f = clamp(p * lines.length - i);
-        if (f > 0) { ctx.strokeStyle = i === 0 ? INK : accent(); ctx.lineWidth = i === 0 ? 3 : 2; ruled(ctx, ax, y, lerp(ax, x2, f), y, n, 0.25); }
-        ctx.lineWidth = 1.5;
-      }
-
-      // paid to the writer
-      ctx.textAlign = 'right';
-      const tx = w - pad, ty = Math.max(24, top - 16);
-      ctx.font = BIG; ctx.fillStyle = INK; ctx.fillText(money(s.total, 3), tx, ty - s.bump * 3); ctx.font = FONT;
-
-      // coins in flight
-      for (const c of s.coins) {
-        const f = smooth(0, 1, c.tt / 0.7), cx = lerp(c.x, tx - 40, f), cy = lerp(c.y, ty - 8, f) - Math.sin(f * Math.PI) * h * 0.12;
-        ctx.fillStyle = RED; ctx.beginPath(); ctx.arc(cx, cy, 3 * u, 0, TAU); ctx.fill();
-      }
-
-      // agents
-      for (const a of s.agents) {
-        const bob = a.st === 'walk' || a.st === 'cross' || a.st === 'leave' || a.st === 'back' ? Math.abs(Math.sin(a.x * 0.32 / u + a.wob)) * 1.6 * u : 0;
-        const x = a.x, y = y0 + a.y - bob;
-        ctx.globalAlpha = a.a * smooth(pad, pad + 14, a.x + (a.st === 'back' ? 99 : 0));
-        ctx.strokeStyle = INK; ctx.fillStyle = a.st === 'read' ? INK : PAPER; ctx.lineWidth = 1.5;
-        ctx.beginPath(); ctx.arc(x, y, 4 * u, 0, TAU); ctx.fill(); ctx.stroke();
-        // a short stalk, so it reads as a thing with a front
-        ctx.beginPath(); ctx.moveTo(x, y + 4 * u); ctx.lineTo(x, gy + a.y); ctx.stroke();
-        if (a.st === 'read') { ctx.strokeStyle = INK; ctx.beginPath(); ctx.moveTo(x, y - 5 * u); ctx.lineTo(x, top - 3); ctx.setLineDash([1, 3]); ctx.stroke(); ctx.setLineDash([]); }
-        ctx.globalAlpha = 1;
-      }
-
-    }
-    return { step, draw };
-  }, 14);
+      hair(ctx, rx - 12, 172, VW - rx + 12, 1);
+      ctx.fillStyle = DIM; ctx.fillText('this session', rx, 192);
+      ctx.fillStyle = FG; ctx.fillText(String(reads).padStart(2, '0') + ' reads', rx, 212);
+      ctx.fillStyle = flash > 0 ? SIG : FG; ctx.fillText('writer +$' + (Math.round(shownCredit / 1000) / 1000).toFixed(2), rx, 229);
+      ctx.fillStyle = DIM; ctx.fillText('integer µUSD', rx, 249);
+    },
+  };
+  stage(node, scene, 7.4);
 }
 
-// ───────────────────────── fig. 2: the crowd ─────────────────────────
-
+// ───────────────────────── crowd: audio in, 100 decisions out ─────────────────────────
 function crowd(node) {
-  const r = rng(122);
-  // One hundred people, placed so nobody stands on anybody (best-candidate sampling).
-  const N = 100, people = [];
-  for (let i = 0; i < N; i++) {
-    let best = null, bd = -1;
-    for (let c = 0; c < 14; c++) {
-      const u = r(), d = Math.pow(r(), 0.85);
-      let m = 9;
-      for (const p of people) m = Math.min(m, Math.hypot((p.u - u) * 1.9, p.d - d));
-      if (m > bd) { bd = m; best = { u, d }; }
-    }
-    const roll = r();
-    const kind = roll < 0.42 ? 'steady' : roll < 0.62 ? 'shy' : roll < 0.78 ? 'wild' : roll < 0.9 ? 'wander' : 'early';
-    people.push({
-      ...best, kind, hu: best.u, hd: best.d, tu: best.u, td: best.d,
-      k: 0, c: 0, e: 0, air: 0, ph: r() * TAU, tall: r.range(0.88, 1.12),
-      rate: kind === 'early' ? 40 : kind === 'shy' ? r.range(7, 11) : r.range(12, 30),
-      amp: kind === 'wild' ? r.range(1, 1.35) : kind === 'shy' ? r.range(0.35, 0.6) : r.range(0.65, 1),
-      arms: kind === 'wild' ? r.range(0.7, 1) : kind === 'shy' ? 0 : r() < 0.35 ? r.range(0.3, 0.7) : 0,
-      side: r() < 0.5 ? -1 : 1, half: r() < 0.5 ? 1 : 0.5, wait: r.range(0, kind === 'shy' ? 9 : 2.5), rest: r.range(1, 6), step: 0,
-    });
+  const N = 100, ACTIONS = ['push', 'dance', 'hold', 'yield', 'rest'], EDGES = [0.25, 0.45, 0.65, 0.85];
+  const r = rng(11);
+  const ringOf = (d) => 1 + EDGES.filter((e) => d >= e).length;
+  const agents = Array.from({ length: N }, (_, i) => ({ id: i, x: r(), d: 0.08 + r() * 0.9, e: 0.4 + r() * 0.6, act: 'hold', seed: r(), nerve: r() }));
+  const bands = new Float32Array(20); let section = 'groove', eta = 'within_32_bars', ringCall = 1, ringT = 0, sweep = 0, lastBar = -1;
+  const SECTION = (bar) => { const b = ((bar % 16) + 16) % 16; return b < 6 ? 'groove' : b < 10 ? 'build' : b < 14 ? 'drop' : 'breakdown'; };
+  const ETA = { groove: 'within_32_bars', build: 'next_8_bars', drop: 'now', breakdown: 'not_soon' };
+  // what each temperament tends to do in each part of the track
+  const ODDS = { groove: [0.14, 0.4, 0.3, 0.06, 0.1], build: [0.44, 0.24, 0.2, 0.06, 0.06], drop: [0.34, 0.46, 0.1, 0.05, 0.05], breakdown: [0.05, 0.12, 0.28, 0.1, 0.45] };
+  function decide(a) {
+    const o = ODDS[section].slice();
+    if (a.e < 0.25) { o[4] += 0.6; o[0] *= 0.2; o[1] *= 0.4; }
+    o[0] *= 0.5 + a.nerve; const sum = o.reduce((s, v) => s + v, 0); let u = r() * sum;
+    for (let i = 0; i < 5; i++) { u -= o[i]; if (u <= 0) { a.act = ACTIONS[i]; return; } } a.act = 'hold';
   }
-  const wanderers = people.filter((p) => p.kind === 'wander');
-  (wanderers[2] || people[0]).red = true;
-  let energy = 0.2, since = 0, stepNow = 0;
-  beat.on('step', (i) => { stepNow = i; });
-
-  stage(node, ({ w, h }) => {
-    const small = w < 460;
-    const top = h * 0.3, bot = h * 0.95, cx = w / 2;
-    const place = (u, d) => [cx + (u - 0.5) * w * lerp(0.66, 0.93, d), lerp(top, bot, d), lerp(0.78, 1.18, d) * clamp(w / 400, 0.86, 1.7)];
-
-    function step(t, dt) {
-      const on = beat.playing;
-      since = on ? since + dt : 0;
-      energy += ((on ? 1 : 0.2) - energy) * Math.min(1, dt * (on ? 1.1 : 2.5));
-      const pk = beat.pulse('kick', 7), pc = beat.pulse('clap', 5);
-      for (const p of people) {
-        // how much of the room's energy this one lets in
-        const mine = on ? smooth(p.wait, p.wait + 3, since) : 0;
-        p.e += ((0.2 + 0.8 * mine * (p.kind === 'shy' ? 0.7 : 1)) - p.e) * Math.min(1, dt * 3);
-        p.k += (pk - p.k) * Math.min(1, dt * p.rate);
-        p.c += (pc - p.c) * Math.min(1, dt * p.rate * 0.8);
-        // the wild ones leave the floor when it is loud
-        p.air = p.kind === 'wild' && p.e > 0.7 ? Math.max(0, Math.sin(beat.time() * Math.PI + 0.3)) * 3.2 * p.e : 0;
-        if (p.kind === 'wander') {
-          p.rest -= dt;
-          const du = p.tu - p.u, dd = p.td - p.d, dist = Math.hypot(du, dd);
-          if (dist < 0.01) { if (p.rest <= 0) { p.tu = r.range(0.04, 0.96); p.td = r.range(0.02, 1); p.rest = r.range(2, 7); } }
-          else { const v = (0.035 + 0.05 * energy) * dt / dist; p.u += du * Math.min(1, v); p.d += dd * Math.min(1, v); p.step += dt * 9; p.rest = Math.max(p.rest, 0.01); }
-          p.moving = dist >= 0.01;
-        }
+  agents.forEach(decide);
+  beat.on('step', (i, hits) => {
+    const g = section === 'breakdown' ? 0.25 : section === 'drop' ? 1 : 0.8;
+    const put = (lo, hi, v) => { for (let k = lo; k <= hi; k++) bands[k] = Math.max(bands[k], v * (0.75 + 0.25 * Math.sin(k * 2.3 + i))); };
+    if (hits.kick) put(0, 3, 1 * g); if (hits.bass) put(2, 6, 0.8 * g); if (hits.stab) put(6, 11, 0.6);
+    if (hits.clap) put(8, 13, 0.7 * g); if (hits.hat) put(14, 19, 0.5); if (hits.ohat) put(12, 19, 0.75 * g);
+  });
+  const scene = {
+    step(t, dt) {
+      const bar = Math.floor(beat.time() / 4);
+      if (bar !== lastBar) { lastBar = bar; section = SECTION(bar); eta = ETA[section]; }
+      for (let k = 0; k < bands.length; k++) bands[k] = Math.max(bands[k] * Math.exp(-dt * (5 + k * 0.25)), 0.06 + 0.07 * (0.5 + 0.5 * Math.sin(t * (2.1 + k * 0.37) + k * 1.9)) * (section === 'breakdown' ? 1.6 : 1));
+      // each ring hears its own clip and decides, one ring after another, about every 3 s in all
+      ringT += dt; sweep = Math.max(0, sweep - dt * 1.4);
+      if (ringT > 0.6) { ringT = 0; ringCall = ringCall % 5 + 1; sweep = 1; agents.forEach((a) => { if (ringOf(a.d) === ringCall) decide(a); }); }
+      for (const a of agents) {
+        const v = a.act === 'push' ? -0.045 : a.act === 'rest' ? 0.05 : a.act === 'yield' ? 0.012 : 0;
+        a.d = clamp(a.d + v * dt * (0.6 + a.nerve), 0.05, 0.98);
+        a.e = clamp(a.e + (a.act === 'rest' ? 0.07 : a.act === 'push' ? -0.045 : a.act === 'dance' ? -0.03 : 0.006) * dt, 0, 1);
+        a.x = clamp(a.x + Math.sin(t * 0.3 + a.seed * 40) * 0.004 * dt * (a.act === 'dance' ? 3 : 1), 0.02, 0.98);
+        if (a.e <= 0.02) { a.d = 0.95; a.act = 'rest'; } // collapsed: carried to the back
       }
-    }
-
-    function person(ctx, p, bt) {
-      const [x, y, s0] = place(p.u, p.d), s = s0 * p.tall;
-      const e = p.e, k = p.k * p.amp * e;
-      const sway = Math.sin(bt * Math.PI * p.half + p.ph) * (0.6 + 2.2 * e) * p.amp * s;
-      const leg = 6.2 * s, torso = 5.6 * s, head = 1.9 * s;
-      const dip = k * 2.6 * s;                         // knees give on the kick
-      const fy = y - p.air * s, hipY = fy - leg + dip, hipX = x + sway * 0.45;
-      const shX = x + sway, shY = hipY - torso;
-      const walk = p.moving ? Math.sin(p.step) * 2.2 * s : 0;
-      ctx.beginPath();
-      // legs, with a knee that pushes out as they sink
-      const kb = dip * 0.75 + 0.4;
-      ctx.moveTo(x - 2.1 * s + walk, fy); ctx.lineTo(hipX - 1.2 * s - kb, (fy + hipY) / 2); ctx.lineTo(hipX, hipY);
-      ctx.lineTo(hipX + 1.2 * s + kb, (fy + hipY) / 2); ctx.lineTo(x + 2.1 * s - walk, fy);
-      // spine
-      ctx.moveTo(hipX, hipY); ctx.lineTo(shX, shY);
-      // arms: down by the sides, or up when the clap lands
-      const up = clamp(p.arms * e * (0.25 + p.c * 1.1) + (p.kind === 'wild' ? e * 0.25 : 0));
-      for (const sd of [-1, 1]) {
-        const lift = sd === p.side ? up : up * 0.7;
-        const ex = shX + sd * (2.4 + lift * 1.2) * s, ey = shY + lerp(2.6, -1.6, lift) * s;
-        const hx = shX + sd * lerp(2.9, 3.4, lift) * s + sway * 0.25, hy = shY + lerp(5.4, -5.6 - p.c * 1.2, lift) * s - k * 0.8;
-        ctx.moveTo(shX, shY + 0.6 * s); ctx.lineTo(ex, ey); ctx.lineTo(hx, hy);
+    },
+    draw(ctx, t) {
+      chrome(ctx, 'agent crowd · n=100', beat.bpm + ' bpm');
+      const lx = 12, lw = 122;
+      // audio in
+      ctx.font = LABEL; ctx.fillStyle = DIM; ctx.fillText('audio in', lx, 42);
+      const bw = lw / bands.length;
+      for (let k = 0; k < bands.length; k++) {
+        const h = 2 + bands[k] * 34;
+        ctx.fillStyle = k < 4 ? SIG : FG; ctx.globalAlpha = k < 4 ? 1 : 0.8; ctx.fillRect(lx + k * bw, 88 - h, bw - 2, h);
       }
-      ctx.stroke();
-      // head: nods a little on the hats
-      const nod = beat.pulse('hat', 12) * e * 0.5 * s;
-      ctx.beginPath(); ctx.arc(shX + sway * 0.18, shY - head - 0.9 * s + nod, head, 0, TAU); ctx.fill(); ctx.stroke();
-    }
-
-    function draw(ctx, t) {
-      const bt = beat.time();
-      const bx = cx, by = h * 0.16, bs = clamp(w / 420, 0.8, 1.6);
-      // the booth: a table, two decks, somebody behind it
-      ctx.lineWidth = 1.4; ctx.strokeStyle = INK; ctx.fillStyle = PAPER;
-      const bw = 44 * bs;
-      ctx.beginPath(); ctx.moveTo(bx - bw, by); ctx.lineTo(bx + bw, by); ctx.moveTo(bx - bw + 3, by); ctx.lineTo(bx - bw + 3, by + 9 * bs); ctx.moveTo(bx + bw - 3, by); ctx.lineTo(bx + bw - 3, by + 9 * bs); ctx.stroke();
-      for (const sd of [-1, 1]) {
-        const dx = bx + sd * 24 * bs, dy = by - 4.5 * bs, a = bt * (sd < 0 ? 1.1 : 0.9);
-        ctx.beginPath(); ctx.ellipse(dx, dy, 9 * bs, 3.2 * bs, 0, 0, TAU); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(dx, dy); ctx.lineTo(dx + Math.cos(a) * 8 * bs, dy + Math.sin(a) * 2.8 * bs); ctx.stroke();
-      }
-      const nod = beat.pulse('kick', 7) * (0.6 + energy) * 1.3;
-      ctx.beginPath(); ctx.moveTo(bx - 5 * bs, by - 1); ctx.lineTo(bx - 4 * bs, by - 11 * bs + nod); ctx.lineTo(bx + 4 * bs, by - 11 * bs + nod); ctx.lineTo(bx + 5 * bs, by - 1); ctx.stroke();
-      ctx.beginPath(); ctx.arc(bx, by - 15 * bs + nod, 2.6 * bs, 0, TAU); ctx.fill(); ctx.stroke();
-
-      // the floor: nearest last
-      const order = [...people].sort((a, b) => a.d - b.d);
-      for (const p of order) {
-        ctx.strokeStyle = p.red ? RED : INK; ctx.fillStyle = p.red ? RED : PAPER;
-        ctx.globalAlpha = p.red ? 1 : lerp(0.62, 1, p.d);
-        ctx.lineWidth = lerp(1, 1.4, p.d);
-        person(ctx, p, bt);
+      ctx.globalAlpha = 1; hair(ctx, lx, 89, lw, 1);
+      ctx.fillStyle = DIM; ctx.fillText('section', lx, 108); ctx.fillStyle = section === 'drop' ? SIG : FG; ctx.textAlign = 'right'; ctx.fillText(section, lx + lw, 108);
+      ctx.textAlign = 'left'; ctx.fillStyle = DIM; ctx.fillText('drop', lx, 124); ctx.fillStyle = FG; ctx.textAlign = 'right'; ctx.fillText(eta.replace(/_/g, ' ').replace('within ', '<'), lx + lw, 124);
+      ctx.textAlign = 'left'; hair(ctx, lx, 134, lw, 1);
+      // actions out
+      const counts = Object.fromEntries(ACTIONS.map((a) => [a, 0])); agents.forEach((a) => counts[a.act]++);
+      ACTIONS.forEach((a, i) => {
+        const y = 154 + i * 19;
+        ctx.fillStyle = DIM; ctx.fillText(a, lx, y);
+        ctx.fillStyle = FAINT; ctx.fillRect(lx + 44, y - 7, 56, 1);
+        ctx.fillStyle = a === 'push' ? SIG : FG; ctx.fillRect(lx + 44, y - 9, 56 * counts[a] / 60, 5);
+        ctx.fillStyle = FG; ctx.textAlign = 'right'; ctx.fillText(String(counts[a]).padStart(2, '0'), lx + lw, y); ctx.textAlign = 'left';
+      });
+      // the floor, seen from above: the DJ at the top, five rings back to the wall
+      const fx = 158, fy = 36, fw = VW - fx - 12, fh = VH - fy - 12;
+      hair(ctx, fx - 12, 25, 1, VH - 25);
+      ctx.fillStyle = FG; ctx.fillRect(fx + fw / 2 - 22, fy, 44, 2); ctx.fillStyle = DIM; ctx.fillText('dj', fx + fw / 2 + 28, fy + 5);
+      const Y = (d) => fy + 10 + d * (fh - 12);
+      [0, ...EDGES, 1].forEach((e, i, arr) => {
+        if (i === arr.length - 1) return;
+        const y0 = Y(e), y1 = Y(arr[i + 1]);
+        if (i) hair(ctx, fx, y0, fw, 1);
+        if (i + 1 === ringCall && sweep > 0) { ctx.fillStyle = SIG; ctx.globalAlpha = 0.1 * sweep; ctx.fillRect(fx, y0, fw, y1 - y0); ctx.globalAlpha = 1; }
+        ctx.fillStyle = i + 1 === ringCall ? SIG : FAINT; ctx.fillText('r' + (i + 1), fx + fw - 12, y1 - 4);
+      });
+      const kick = beat.pulse('kick', 9);
+      for (const a of agents) {
+        const x = fx + 6 + a.x * (fw - 26), y = Y(a.d) + (a.act === 'dance' ? -kick * 2.2 * (0.5 + a.nerve) : 0);
+        const s = a.act === 'dance' ? 3.5 + kick * 1.8 : 3.5;
+        ctx.globalAlpha = 0.5 + a.e * 0.5;
+        if (a.act === 'rest') { ctx.fillStyle = DIM; ctx.fillRect(x - 1.5, y - 1.5, 3, 3); ctx.fillStyle = BG; ctx.fillRect(x - 0.5, y - 0.5, 1, 1); }
+        else if (a.act === 'push') { ctx.fillStyle = SIG; ctx.fillRect(x - 1.5, y - 1.5, 3, 3); ctx.fillRect(x - 0.5, y - 5, 1, 3); }
+        else { ctx.fillStyle = a.act === 'dance' ? FG : DIM; ctx.fillRect(x - s / 2, y - s / 2, s, s); }
       }
       ctx.globalAlpha = 1;
-
-    }
-    return { step, draw };
-  }, 2);
+    },
+  };
+  stage(node, scene, 6);
 }
 
-// ───────────────────────── fig. 3: the taste map ─────────────────────────
-
+// ───────────────────────── taste: a query against the embedding space ─────────────────────────
 function taste(node) {
-  loadJSON('assets/data/tastemap.json').then((map) => {
-    const items = map.items.map((it, i) => ({ ...it, i, ph: i * 2.399, img: null, t: 0, v: [...it.cells].map((c) => parseInt(c, 16) / 15) }));
-    const n = noise1(5);
-    let hover = null, auto = null, autoAt = 3.5, lastTouch = -1e9, now = 0, api;
-    const tmp = document.createElement('canvas'), tctx = tmp.getContext('2d');
-
-    const want = (it) => { if (it.img) return; it.img = new Image(); it.img.src = new URL('assets/' + it.thumb, document.baseURI).href; if (reducedMotion) it.img.onload = () => { if (hover === it) it.t = 1; api.redraw(); }; };
-
-    api = stage(node, ({ w, h }) => {
-      const small = w < 460;
-      const pad = Math.round(w * 0.06), L = pad + 12, R = w - pad - 12, T = 26, B = h - 26;
-      const cell = clamp(Math.min((R - L) / 104, (B - T) / 60), 2.6, 5.2);
-      const big = clamp(h * 0.62, 110, 190);
-      const pos = (it, t) => {
-        const dx = reducedMotion ? 0 : n(t * 0.11 + it.ph) * 3.2, dy = reducedMotion ? 0 : n(t * 0.09 + it.ph + 40) * 3.2;
-        return [lerp(L, R, (it.x + 1) / 2) + dx, lerp(T, B, (it.y + 1) / 2) + dy];
-      };
-
-      function step(t, dt) {
-        now = t;
-        // left alone, it shows one picture at a time by itself
-        if (!hover && !reducedMotion && t - lastTouch > 5) {
-          if (t > autoAt) { auto = auto ? null : items[Math.floor(n(t * 7.7) * 500 + 500) % items.length]; autoAt = t + (auto ? 2.6 : 2.2); }
-        } else if (hover) { auto = null; autoAt = t + 4; }
-        const sel = hover || auto;
-        if (sel) want(sel);
-        for (const it of items) it.t = clamp(it.t + (it === sel && it.img?.complete ? dt / 0.45 : -dt / 0.3));
+  // each query is anchored on the picture whose caption holds the keyword, so the top hit is a real match
+  const QUERIES = [['a runner cresting a ridge', 'runner'], ['empty desert road', 'desert'], ['pencil portrait, head bowed', 'pencil'], ['tent at dusk above the sea', 'tent'], ['faces in ink and wash', 'faces'], ['a room with morning light', 'window']];
+  const K = 5;
+  let items = [], cents = [], imgs = new Map(), q = -1, qt = 99, hits = [], qp = [0, 0], call = '', api = null;
+  const ax = 12, ay = 34, aw = VW - 24, ah = 150;
+  const X = (v) => ax + 8 + (v + 1) / 2 * (aw - 16), Y = (v) => ay + 6 + (v + 1) / 2 * (ah - 12);
+  const img = (src) => { if (!imgs.has(src)) { const im = new Image(); im.decoding = 'async'; im.src = new URL('assets/' + src, document.baseURI).href; im.onload = () => reducedMotion && api?.redraw(); imgs.set(src, im); } return imgs.get(src); };
+  function next() {
+    q = (q + 1) % QUERIES.length; qt = 0;
+    const [text, key] = QUERIES[q];
+    const anchor = items.find((it) => it.caption.includes(key)) || items[q * 7 % items.length];
+    qp = [anchor.px + 5, anchor.py - 4];
+    hits = items.map((it) => ({ it, d: Math.hypot(it.px - qp[0], it.py - qp[1]) })).sort((a, b) => a.d - b.d).slice(0, K);
+    hits.forEach((h) => img(h.it.thumb));
+    call = `get_exemplars("${text}", k=${K})`;
+  }
+  const scene = {
+    step(t, dt) { if (!items.length) return; qt += dt; if (qt > 6.2) next(); },
+    draw(ctx, t) {
+      chrome(ctx, 'taste · embedding space', items.length ? items.length + ' vectors' : '');
+      if (!items.length) return;
+      // a faint grid, the clusters, the points
+      ctx.fillStyle = 'rgba(233,228,216,0.05)';
+      for (let gx = ax + 33; gx < ax + aw; gx += 33) ctx.fillRect(gx, ay, 1, ah);
+      for (let gy = ay + 30; gy < ay + ah; gy += 30) ctx.fillRect(ax, gy, aw, 1);
+      ctx.font = LABEL;
+      cents.forEach((c, i) => { ctx.fillStyle = FAINT; ctx.fillRect(c[0] - 4, c[1], 9, 1); ctx.fillRect(c[0], c[1] - 4, 1, 9); ctx.fillText('c' + i, c[0] + 7, c[1] - 5); });
+      const typed = Math.floor(clamp(qt / 0.9) * call.length), found = ease((qt - 1.2) / 0.9), back = qt > 2.3;
+      const reach = hits.length ? hits[K - 1].d * found : 0, fade = 1 - smooth(5.5, 6.2, qt);
+      for (const it of items) {
+        const hit = hits.findIndex((h) => h.it === it), lit = hit >= 0 && qt > 1.2 && Math.hypot(it.px - qp[0], it.py - qp[1]) <= reach + 0.5;
+        if (lit) { ctx.strokeStyle = SIG; ctx.globalAlpha = 0.55 * fade; ctx.beginPath(); ctx.moveTo(qp[0] + 0.5, qp[1] + 0.5); ctx.lineTo(it.px + 0.5, it.py + 0.5); ctx.stroke(); ctx.globalAlpha = 1; }
+        ctx.fillStyle = lit ? SIG : it.kind === 'art' ? FG : '#B5B0A4'; ctx.globalAlpha = 1;
+        const s = lit ? 6 : 4; ctx.fillRect(Math.round(it.px - s / 2), Math.round(it.py - s / 2), s, s);
       }
-
-      function raster(ctx, it, x, y, alpha) {
-        const cw = it.cw, ch = it.ch, x0 = x - cw * cell / 2, y0 = y - ch * cell / 2;
-        ctx.fillStyle = INK; ctx.globalAlpha = alpha;
-        for (let j = 0; j < ch; j++) for (let i = 0; i < cw; i++) {
-          const v = it.v[j * cw + i]; if (v < 0.08) continue;
-          const s = cell * Math.sqrt(v) * 0.98;
-          if (it.kind === 'art') { ctx.beginPath(); ctx.arc(x0 + (i + 0.5) * cell, y0 + (j + 0.5) * cell, s * 0.56, 0, TAU); ctx.fill(); }
-          else ctx.fillRect(x0 + (i + 0.5) * cell - s / 2, y0 + (j + 0.5) * cell - s / 2, s, s);
-        }
+      ctx.globalAlpha = 1;
+      // the query: a crosshair, and a search radius opening until it holds k neighbours
+      if (qt > 0.9) {
+        ctx.globalAlpha = fade; ctx.strokeStyle = SIG; ctx.fillStyle = SIG;
+        ctx.fillRect(qp[0] - 6, qp[1], 13, 1); ctx.fillRect(qp[0], qp[1] - 6, 1, 13);
+        if (reach > 1) { ctx.globalAlpha = 0.5 * fade; ctx.beginPath(); ctx.arc(qp[0] + 0.5, qp[1] + 0.5, reach + 3, 0, 6.2832); ctx.stroke(); }
         ctx.globalAlpha = 1;
       }
-
-      function draw(ctx, t) {
-        const P = items.map((it) => pos(it, t));
-        let top = null;
-        items.forEach((it, i) => { if (it.t > 0) top = it; raster(ctx, it, P[i][0], P[i][1], it.t > 0 ? 1 - it.t * 0.75 : 1); });
-
-        // the one being looked at resolves: coarse cells first, then the picture
-        for (const it of items) {
-          if (it.t <= 0 || !it.img?.complete || !it.img.naturalWidth) continue;
-          const [px, py] = P[it.i], f = smooth(0, 1, it.t);
-          const ar = it.w / it.h, bw = ar >= 1 ? big : big * ar, bh = ar >= 1 ? big / ar : big;
-          const sw = lerp(it.cw * cell, bw, f), sh = lerp(it.ch * cell, bh, f);
-          const cw2 = 0, capH = 0;
-          const x = clamp(px - sw / 2, 2, w - Math.max(sw, cw2 * f) - 2), y = clamp(py - sh / 2, 2, h - sh - capH * f - 2);
-          const res = Math.round(lerp(it.cw, it.img.naturalWidth, Math.pow(f, 3)));
-          tmp.width = Math.max(2, Math.min(res, it.img.naturalWidth)); tmp.height = Math.max(2, Math.round(tmp.width / ar));
-          tctx.drawImage(it.img, 0, 0, tmp.width, tmp.height);
-          ctx.fillStyle = PAPER; ctx.fillRect(x - 4, y - 4, sw + 8, sh + 8);
-          ctx.imageSmoothingEnabled = f >= 1; ctx.globalAlpha = clamp(f * 2.5);
-          ctx.drawImage(tmp, x, y, sw, sh);
-          ctx.imageSmoothingEnabled = true; ctx.globalAlpha = 1;
-          if (f > 0.5) { ctx.globalAlpha = smooth(0.5, 1, f); ctx.strokeStyle = accent(); ctx.lineWidth = 2; ctx.strokeRect(x - 4, y - 4, sw + 8, sh + 8); ctx.globalAlpha = 1; }
-        }
+      // the call, typed, then what comes back
+      hair(ctx, 0, ay + ah + 6, VW, 1);
+      ctx.font = CODE; const cy = ay + ah + 23;
+      ctx.fillStyle = DIM; ctx.fillText('→', 12, cy); ctx.fillStyle = FG; const s = call.slice(0, typed); ctx.fillText(s, 26, cy);
+      if (typed < call.length || (qt < 1.2 && Math.floor(t * 2.5) % 2)) { ctx.fillStyle = FG; ctx.fillRect(27 + ctx.measureText(s).width, cy - 9, 6, 11); }
+      if (back) {
+        const ty = cy + 9, th = VH - ty - 10, tw = th * 1.25;
+        hits.forEach((h, i) => {
+          const a = ease((qt - 2.3 - i * 0.12) / 0.4) * fade; if (a <= 0) return;
+          const x = 26 + i * (tw + 22), im = img(h.it.thumb);
+          ctx.globalAlpha = a;
+          ctx.fillStyle = FAINT; ctx.fillRect(x, ty, tw, th);
+          if (im.complete && im.naturalWidth) { const sc = Math.max(tw / im.naturalWidth, th / im.naturalHeight), sw = tw / sc, sh = th / sc; ctx.drawImage(im, (im.naturalWidth - sw) / 2, (im.naturalHeight - sh) / 2, sw, sh, x, ty, tw, th); }
+          if (i === 0) { ctx.strokeStyle = SIG; ctx.strokeRect(x - 0.5, ty - 0.5, tw + 1, th + 1); }
+          ctx.font = LABEL; ctx.fillStyle = i === 0 ? SIG : DIM; ctx.fillText(String(i + 1), x + tw + 5, ty + 9);
+        });
+        ctx.globalAlpha = 1;
       }
-
-      // pointer: nearest picture within reach
-      const pick = (ev) => {
-        const b = api.canvas.getBoundingClientRect(), mx = ev.clientX - b.left, my = ev.clientY - b.top;
-        let best = null, bd = 30;
-        for (const it of items) { const [x, y] = pos(it, now); const d = Math.hypot(x - mx, y - my); if (d < bd) { bd = d; best = it; } }
-        return best;
-      };
-      const set = (it) => { if (it === hover) return; hover = it; lastTouch = now; if (reducedMotion) { if (it) want(it); items.forEach((o) => { o.t = o === it && o.img?.complete ? 1 : 0; }); api.redraw(); } };
-      const c = api?.canvas || node.querySelector('canvas');
-      c.onpointermove = (ev) => { if (ev.pointerType !== 'touch') set(pick(ev)); lastTouch = now; };
-      c.onpointerleave = (ev) => { if (ev.pointerType !== 'touch') set(null); };
-            return { step, draw };
-    }, 1);
+    },
+  };
+  api = stage(node, scene, 4.5);
+  loadJSON('assets/data/tastemap.json').then((map) => {
+    const xs = map.items.map((i) => i.x), ys = map.items.map((i) => i.y);
+    const nx = (v) => (v - Math.min(...xs)) / (Math.max(...xs) - Math.min(...xs)) * 2 - 1, ny = (v) => (v - Math.min(...ys)) / (Math.max(...ys) - Math.min(...ys)) * 2 - 1;
+    items = map.items.map((it) => ({ ...it, caption: it.caption || '', px: X(nx(it.x)), py: Y(ny(it.y)) }));
+    // k-means on the map, from a fixed start, to mark where the groups sit
+    const rr = rng(5); cents = Array.from({ length: 5 }, (_, i) => { const it = items[Math.floor(rr() * items.length)]; return [it.px, it.py]; });
+    for (let n = 0; n < 12; n++) {
+      const acc = cents.map(() => [0, 0, 0]);
+      for (const it of items) { let b = 0, bd = 1e9; cents.forEach((c, i) => { const d = (c[0] - it.px) ** 2 + (c[1] - it.py) ** 2; if (d < bd) { bd = d; b = i; } }); acc[b][0] += it.px; acc[b][1] += it.py; acc[b][2]++; }
+      cents = cents.map((c, i) => acc[i][2] ? [acc[i][0] / acc[i][2], acc[i][1] / acc[i][2]] : c);
+    }
+    cents = cents.map((c) => [Math.round(c[0]), Math.round(c[1])]);
+    next(); if (reducedMotion) { qt = 4.5; api.redraw(); }
   }).catch((e) => console.error('[fig taste]', e));
 }

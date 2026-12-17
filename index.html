@@ -10,7 +10,6 @@
 <link rel="preload" href="assets/fonts/departure-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/page.css">
-<link rel="stylesheet" href="css/head.css">
 <link rel="stylesheet" href="css/figures.css">
 <link rel="stylesheet" href="css/sheets.css">
 <link rel="stylesheet" href="css/machine.css">
@@ -47,7 +46,7 @@
 <!-- ─────────────── about ─────────────── -->
 <section class="about sec" id="about">
   <div class="about-grid">
-    <div class="about-head" id="head" role="img" aria-label="Guillermo's head, rebuilt from dots. Drag to turn it."></div>
+    <figure class="about-head"><img src="assets/portrait.jpg" width="1050" height="1400" alt="Guillermo, a halftone portrait cut out and laid on grey cloth" decoding="async"></figure>
     <div class="about-text">
       <p data-rise>I’m Guillermo, a computer science master’s student at Cornell Tech in New York. I build and evaluate LLM systems: agents, the pipelines that test them, and the layers that let people trust what they do. I’ve done that at Prior Foundry, Kantar and Pencil AI. Lately I’ve been working on agentic commerce and thinking about AI safety, and I’m looking for full-time applied AI roles starting summer 2027.</p>
       <p data-rise style="--d:.08s">I grew up in Madrid and London. In my free time I run, draw and paint, shoot 35mm film, write essays, and DJ and produce house music.</p>
@@ -87,19 +86,22 @@
   </div>
   <div class="made">
     <a class="proj" href="https://github.com/guillebasterra/Agent-Content-Paywall">
-      <div class="fig" data-fig="paywall" role="img" aria-label="Agents queue at a gate; each pays a fraction of a cent and passes through to an article."></div>
-      <h4>A paywall for AI agents <span aria-hidden="true">↗</span></h4>
-      <p>Agents pay a fraction of a cent to read an article, and the writer gets paid.</p>
+      <div class="fig" data-fig="paywall" role="img" aria-label="A live trace of one paid read: the agent searches the catalog, gets an HTTP 402 with a price, pays two cents in USDC over x402, and receives the article with a signed receipt."></div>
+      <div class="proj-head"><h4>A paywall for AI agents</h4><span class="cap gh">GitHub ↗</span></div>
+      <p>Agents pay a few cents per article over x402 and get the text back with a signed receipt.</p>
+      <p class="cap stack">python · fastapi · x402 · usdc on base · mcp · next.js</p>
     </a>
     <a class="proj" href="https://github.com/guillebasterra/DJ-to-Agents">
-      <div class="fig" data-fig="crowd" role="img" aria-label="One hundred small figures on a dance floor, moving to the beat."></div>
-      <h4>Agent Crowd <span aria-hidden="true">↗</span></h4>
-      <p>One hundred simulated agents dancing to a live DJ set.</p>
+      <div class="fig" data-fig="crowd" role="img" aria-label="Telemetry for one hundred agents on a dance floor: the audio coming in, five rings back from the DJ, and how many agents are pushing, dancing, holding, yielding or resting."></div>
+      <div class="proj-head"><h4>Agent Crowd</h4><span class="cap gh">GitHub ↗</span></div>
+      <p>One hundred Gemini agents hear a live DJ set and decide whether to push forward, dance or rest.</p>
+      <p class="cap stack">python · fastapi · gemini · numpy · three.js</p>
     </a>
     <a class="proj" href="https://github.com/guillebasterra/embedded-taste-profile">
-      <div class="fig" data-fig="taste" role="img" aria-label="My drawings and photographs, arranged by how alike they look."></div>
-      <h4>Taste profile <span aria-hidden="true">↗</span></h4>
-      <p>The images I save, embedded into a profile any agent can query.</p>
+      <div class="fig" data-fig="taste" role="img" aria-label="An embedding space of my pictures answering a query: the five nearest pictures light up and come back as results."></div>
+      <div class="proj-head"><h4>Taste profile</h4><span class="cap gh">GitHub ↗</span></div>
+      <p>The images I save, embedded with SigLIP into a profile any agent can query over MCP.</p>
+      <p class="cap stack">python · siglip · scikit-learn · mcp</p>
     </a>
   </div>
 </section>
