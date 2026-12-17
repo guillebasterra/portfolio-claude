@@ -29,7 +29,7 @@ html { background: var(--paper); -webkit-text-size-adjust: 100%; }
 body { margin: 0; color: var(--ink); background: var(--paper);
   font: 16px/1.55 var(--sans); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; overflow-x: clip; }
 ::selection { background: var(--ink); color: var(--paper); }
-img { display: block; max-width: 100%; }
+img { display: block; max-width: 100%; height: auto; }
 h1, h2, h3, p, ul, ol, figure { margin: 0; padding: 0; }
 ul, ol { list-style: none; }
 button { all: unset; cursor: pointer; }

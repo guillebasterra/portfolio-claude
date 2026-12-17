@@ -31,3 +31,14 @@ const spy = new IntersectionObserver((es) => {
 }, { rootMargin: '-45% 0px -50% 0px' });
 links.forEach((a) => { const s = document.querySelector(a.hash); if (s) spy.observe(s); });
 
+
+// The portrait is a paper cut-out: it turns a little toward the pointer.
+const portrait = document.querySelector('#portrait img');
+if (portrait && matchMedia('(hover: hover)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  addEventListener('pointermove', (e) => {
+    const r = portrait.getBoundingClientRect();
+    if (r.bottom < 0 || r.top > innerHeight) return;
+    const x = (e.clientX - (r.left + r.width / 2)) / innerWidth, y = (e.clientY - (r.top + r.height / 2)) / innerHeight;
+    portrait.style.setProperty('--ry', (x * 22).toFixed(2) + 'deg'); portrait.style.setProperty('--rx', (-y * 16).toFixed(2) + 'deg');
+  }, { passive: true });
+}
